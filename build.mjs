@@ -150,7 +150,8 @@ ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringi
 ${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(cfg.googleAnalyticsId)}"></script>\n<script>${GA_INLINE}</script>` : ''}`;
 
   const navHtml = NAV.map(([t, label]) => `<a href="${L(t)}"${p.current === t ? ' aria-current="page"' : ''}>${label}</a>`).join('');
-  const header = `<a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
+  const header = `<div class="progress" aria-hidden="true"></div>
+<a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
 <header class="site-header">
   <div class="wrap site-header__row">
     <a class="brand" href="${L('')}" aria-label="${esc(cfg.name)}, ${esc(cfg.role)}. לדף הבית">${MARK}<span class="brand__text"><span class="brand__name">${esc(cfg.name)}</span><span class="brand__role">ייעוץ בטיחות בעבודה</span></span></a>
@@ -260,7 +261,8 @@ const PHOTOS = {
   briefing: 'יועץ בטיחות מעביר הדרכה לקבוצת עובדים עם קסדות ואפודים זוהרים בפתח מחסן',
   meeting: 'יועץ בטיחות יושב עם שני מנהלים מול תוכניות, קסדה לבנה על השולחן',
 };
-const photo = (L, name, cls = '') => `<figure class="photo${cls ? ' ' + cls : ''}"><img src="${L('assets/photos/' + name + '-960.webp')}" srcset="${L('assets/photos/' + name + '-560.webp')} 560w, ${L('assets/photos/' + name + '-960.webp')} 960w" sizes="(max-width: 54rem) 92vw, 30rem" width="960" height="960" alt="${esc(PHOTOS[name])}" loading="lazy" decoding="async"></figure>`;
+const PHOTO_TAGS = { site: ['building', 'סיורי בטיחות באתר'], plant: ['survey', 'סקר סיכונים בשטח'], briefing: ['training', 'הדרכות לעובדים'], meeting: ['users', 'ליווי שוטף להנהלה'] };
+const photo = (L, name, cls = '') => `<figure class="photo${cls ? ' ' + cls : ''}">${cls ? '' : `<figcaption class="photo__tag">${icon(PHOTO_TAGS[name][0])}${PHOTO_TAGS[name][1]}</figcaption>`}<img src="${L('assets/photos/' + name + '-960.webp')}" srcset="${L('assets/photos/' + name + '-560.webp')} 560w, ${L('assets/photos/' + name + '-960.webp')} 960w" sizes="(max-width: 54rem) 92vw, 30rem" width="960" height="960" alt="${esc(PHOTOS[name])}" loading="lazy" decoding="async"></figure>`;
 const split = (L, head, name, flip = false) => `<div class="split${flip ? ' split--flip' : ''}">${head}${photo(L, name)}</div>`;
 
 const tracksBlock = (L) => `<ul class="tracks">${tracks.map((t) => `<li class="track track--${t.id}"><span class="track__label">${icon(t.icon)}${esc(t.label)}</span><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p><ul class="ticks">${t.points.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul><a class="btn ${t.id === 'long' ? 'btn--primary' : 'btn--ink'}" href="${L('contact.html')}">${esc(t.cta)}</a></li>`).join('')}</ul>`;
@@ -349,6 +351,9 @@ pages.push({
       <canvas class="hero__canvas" data-hero-canvas data-hero-src="${L('assets/hero3d.js')}?v=${V.hero}" tabindex="0" role="img" aria-label="הדמיה תלת־ממדית של קסדת בטיחות צהובה מוקפת סרט אזהרה, קונוס, שלט אזהרה ומגן. אפשר לסובב בגרירה או במקשי החצים"></canvas>
       <div class="hero__fallback" aria-hidden="true">${HELMET_ART}</div>
       <p class="hero__hint" aria-hidden="true">גררו את הקסדה כדי לסובב אותה</p>
+      <span class="float float--a" aria-hidden="true">${icon('survey')}סקר סיכונים</span>
+      <span class="float float--b" aria-hidden="true">${icon('training')}הדרכות עובדים</span>
+      <span class="float float--c" aria-hidden="true">${icon('shield')}ליווי שוטף</span>
     </div>
   </div>
 </section>
@@ -357,35 +362,35 @@ pages.push({
 
 <section class="section" id="services" aria-labelledby="services-h">
   <div class="wrap">
-    ${split(L, `<div class="section__head"><p class="eyebrow">שירותי בטיחות בעבודה</p><h2 id="services-h">שירותי בטיחות שמותאמים למקום העבודה שלכם</h2><p>מהסיור הראשון בשטח ועד תיק בטיחות מסודר שמוכן לביקורת של מפקח עבודה.</p></div>`, 'plant', false)}
+    ${split(L, `<div class="section__head"><p class="eyebrow">שירותי בטיחות בעבודה</p><h2 id="services-h">שירותי בטיחות <span class="hl">שמותאמים</span> למקום העבודה שלכם</h2><p>מהסיור הראשון בשטח ועד תיק בטיחות מסודר שמוכן לביקורת של מפקח עבודה.</p></div>`, 'plant', false)}
     <ul class="tags">${services.map((s) => `<li class="tag"><a class="tag__body" href="${L('services/' + s.id + '.html')}">${icon(s.icon, 'tag__icon')}<h3>${esc(s.title)}</h3><p>${esc(s.short)}</p><span class="tag__more">לפרטים ${icon('arrow')}</span></a></li>`).join('')}</ul>
   </div>
 </section>
 
 <section class="section section--paper" id="tracks" aria-labelledby="tracks-h">
   <div class="wrap">
-    ${split(L, `<div class="section__head"><p class="eyebrow">מסלולי ליווי</p><h2 id="tracks-h">ליווי קצר מועד או ארוך טווח</h2><p>יש מקומות שצריכים מענה לפרויקט אחד, ויש שרוצים שגרה קבועה. בוחרים את מה שמתאים לכם, ואפשר לעבור ממסלול למסלול.</p></div>`, 'meeting', true)}
+    ${split(L, `<div class="section__head"><p class="eyebrow">מסלולי ליווי</p><h2 id="tracks-h">ליווי <span class="hl">קצר מועד</span> או <span class="hl">ארוך טווח</span></h2><p>יש מקומות שצריכים מענה לפרויקט אחד, ויש שרוצים שגרה קבועה. בוחרים את מה שמתאים לכם, ואפשר לעבור ממסלול למסלול.</p></div>`, 'meeting', true)}
     ${tracksBlock(L)}
   </div>
 </section>
 
 <section class="section" id="process" aria-labelledby="process-h">
   <div class="wrap">
-    ${split(L, `<div class="section__head"><p class="eyebrow">איך עובדים</p><h2 id="process-h">חמישה שלבים, מהסיור הראשון ועד שגרת בטיחות</h2></div>`, 'site', false)}
+    ${split(L, `<div class="section__head"><p class="eyebrow">איך עובדים</p><h2 id="process-h">חמישה שלבים, מהסיור הראשון ועד <span class="hl">שגרת בטיחות</span></h2></div>`, 'site', false)}
     <ol class="steps">${steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>
   </div>
 </section>
 
 <section class="section section--dark on-dark" id="check" aria-labelledby="check-h">
   <div class="wrap">
-    <div class="section__head"><p class="eyebrow">בדיקה עצמית</p><h2 id="check-h">דקה אחת: האם הבסיס אצלכם מכוסה?</h2><p>סמנו את מה שכבר קיים במקום העבודה שלכם.</p></div>
+    <div class="section__head"><p class="eyebrow">בדיקה עצמית</p><h2 id="check-h">דקה אחת: האם <span class="hl">הבסיס</span> אצלכם מכוסה?</h2><p>סמנו את מה שכבר קיים במקום העבודה שלכם.</p></div>
     <div class="check" data-check>
       <div>
         <ul class="check__list">${checklist.map((c, i) => `<li><label class="check__item" for="chk-${i}"><input type="checkbox" id="chk-${i}"><span>${esc(c)}</span></label></li>`).join('')}</ul>
         <p class="check__note">הרשימה כללית ואינה מחליפה בדיקה מקצועית. החובות המדויקות תלויות בענף, במספר העובדים ובסוג הסיכונים.</p>
       </div>
       <div class="check__result" aria-live="polite">
-        <span class="check__score" data-check-score>0/${checklist.length}</span>
+        <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="ring__bg" cx="60" cy="60" r="52"/><circle class="ring__fg" cx="60" cy="60" r="52" pathLength="100" data-check-ring/></svg><span class="check__score" data-check-score>0/${checklist.length}</span></div>
         <h3 data-check-title>יש פערים שכדאי לסגור</h3>
         <p data-check-text>הסעיפים שלא סומנו עלולים להיות חשיפה בטיחותית ומשפטית. אפשר להתחיל מסיור במקום ומיפוי מסודר.</p>
         <a class="btn btn--ink" href="#contact">לתיאום בדיקה מסודרת</a>
@@ -410,7 +415,7 @@ pages.push({
 
 <section class="section section--paper" id="blog" aria-labelledby="blog-h">
   <div class="wrap">
-    ${split(L, `<div class="section__head"><p class="eyebrow">בלוג בטיחות בעבודה</p><h2 id="blog-h">מדריכים מעשיים למעסיקים ולמנהלים</h2><p>מה החוק דורש, מה עושים בפועל, ומה בודקים לפני שמפקח עבודה מגיע.</p></div>`, 'briefing', true)}
+    ${split(L, `<div class="section__head"><p class="eyebrow">בלוג בטיחות בעבודה</p><h2 id="blog-h"><span class="hl">מדריכים מעשיים</span> למעסיקים ולמנהלים</h2><p>מה החוק דורש, מה עושים בפועל, ומה בודקים לפני שמפקח עבודה מגיע.</p></div>`, 'briefing', true)}
     <ul class="posts">${articles.slice(0, 3).map((a, i) => postCard(L, a, i)).join('')}</ul>
     <div class="section__foot"><a class="btn btn--ink" href="${L('blog/')}">לכל ${articles.length} המאמרים בבלוג</a></div>
   </div>
@@ -418,7 +423,7 @@ pages.push({
 
 <section class="section" id="faq" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="section__head"><p class="eyebrow">שאלות נפוצות</p><h2 id="faq-h">שאלות שמעסיקים שואלים לפני שמתחילים</h2></div>
+    <div class="section__head"><p class="eyebrow">שאלות נפוצות</p><h2 id="faq-h">שאלות שמעסיקים שואלים <span class="hl">לפני שמתחילים</span></h2></div>
     <div class="faq">${faq.map((f) => `<details><summary>${esc(f.q)}</summary><div class="faq__a">${f.a}</div></details>`).join('')}</div>
   </div>
 </section>
@@ -426,7 +431,7 @@ pages.push({
 <section class="section section--dark on-dark" id="contact" aria-labelledby="contact-h">
   <div class="wrap contact">
     <div class="contact__info">
-      <div class="section__head section__head--flush"><p class="eyebrow">צור קשר</p><h2 id="contact-h">מדברים עם ${esc(cfg.name)}</h2><p>ספרו בקצרה על מקום העבודה ונחזור אליכם לתיאום שיחת היכרות.</p></div>
+      <div class="section__head section__head--flush"><p class="eyebrow">צור קשר</p><h2 id="contact-h">מדברים עם <span class="hl">${esc(cfg.name)}</span></h2><p>ספרו בקצרה על מקום העבודה ונחזור אליכם לתיאום שיחת היכרות.</p></div>
       ${contactList()}
     </div>
     ${contactForm()}
@@ -457,7 +462,7 @@ pages.push({
 </section>
 <section class="section" aria-labelledby="tracks-h">
   <div class="wrap">
-    <div class="section__head"><p class="eyebrow">מסלולי ליווי</p><h2 id="tracks-h">ליווי קצר מועד או ארוך טווח</h2><p>כל שירות אפשר לקבל כפרויקט נקודתי או כחלק מליווי שוטף.</p></div>
+    <div class="section__head"><p class="eyebrow">מסלולי ליווי</p><h2 id="tracks-h">ליווי <span class="hl">קצר מועד</span> או <span class="hl">ארוך טווח</span></h2><p>כל שירות אפשר לקבל כפרויקט נקודתי או כחלק מליווי שוטף.</p></div>
     ${tracksBlock(L)}
   </div>
 </section>

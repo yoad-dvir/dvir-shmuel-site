@@ -495,3 +495,97 @@ html.a11y-still .rv { opacity: 1; transform: none; }
   body { background: #fff; }
   .rv { opacity: 1; transform: none; }
 }
+
+/* =====================================================================
+   שכבת ליטוש: עומק, אור ותנועה עדינה
+   ===================================================================== */
+
+/* מעבר רך בין דפים (בדפדפנים שתומכים) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+
+/* פס התקדמות בגלילה */
+.progress { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 3px; z-index: 70; pointer-events: none; background: linear-gradient(90deg, #ff9d2e, var(--sun)); transform: scaleX(var(--p, 0)); transform-origin: 100% 50%; }
+.site-header { transition: background-color 0.3s ease, box-shadow 0.3s ease; }
+.site-header.is-scrolled { background: rgb(14 27 46 / 0.96); box-shadow: 0 10px 30px rgb(8 16 30 / 0.28); }
+
+/* מילה מודגשת בכותרת: מרקר צהוב */
+.hl { background: linear-gradient(transparent 60%, rgb(255 197 51 / 0.6) 60%, rgb(255 197 51 / 0.6) 93%, transparent 93%); padding-inline: 0.12em; margin-inline: -0.12em; border-radius: 0.2em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.section--dark .hl { background: none; color: var(--sun); padding: 0; margin: 0; }
+html.a11y-contrast .hl { background: none; text-decoration: underline; }
+
+/* פתיחה: אור נע ברקע ושם עם ברק עדין */
+.hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.hero::before { width: 34rem; height: 34rem; left: -8rem; top: -6rem; background: radial-gradient(circle, rgb(64 120 210 / 0.42), transparent 68%); animation: drift 16s ease-in-out infinite alternate; }
+.hero::after { width: 24rem; height: 24rem; right: 8%; bottom: -10rem; background: radial-gradient(circle, rgb(255 197 51 / 0.2), transparent 68%); animation: drift 20s ease-in-out infinite alternate-reverse; }
+@keyframes drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(4rem, 2.5rem, 0) scale(1.15); } }
+.hero__name { background: linear-gradient(180deg, #ffffff 30%, #c9dcfb 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-bottom: 0.08em; }
+html.a11y-contrast .hero__name { background: none; -webkit-text-fill-color: #fff; color: #fff; }
+
+/* תוויות זכוכית שמרחפות סביב הקסדה */
+.float { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem 0.5rem 0.85rem; border-radius: 999px; font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; color: #fff; white-space: nowrap; pointer-events: none;
+  background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 12px 30px rgb(4 10 22 / 0.35); animation: bob 6s ease-in-out infinite; }
+.float svg { width: 1.9rem; height: 1.9rem; padding: 0.38rem; border-radius: 50%; background: var(--sun); color: var(--ink); flex: none; }
+.float--a { top: 12%; right: 2%; }
+.float--b { top: 46%; left: -2%; animation-delay: -2s; }
+.float--c { bottom: 15%; right: 8%; animation-delay: -4s; }
+@keyframes bob { 0%, 100% { transform: translateY(-7px); } 50% { transform: translateY(7px); } }
+@media (max-width: 54rem) { .float { font-size: 0.85rem; padding: 0.35rem 0.8rem 0.35rem 0.6rem; } .float svg { width: 1.6rem; height: 1.6rem; } .float--b { left: 0; top: 52%; } .float--a { right: 0; top: 8%; } .float--c { right: 2%; bottom: 12%; } }
+
+/* כפתור ראשי: ברק שחולף */
+.btn--primary, .btn--ink, .btn--wa { position: relative; overflow: hidden; isolation: isolate; }
+.btn--primary::after, .btn--ink::after, .btn--wa::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; z-index: -1; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent); transform: skewX(-18deg); transition: left 0.7s var(--ease); }
+.btn--primary:hover::after, .btn--ink:hover::after, .btn--wa:hover::after { left: 120%; }
+
+/* רקעים עדינים למקטעים */
+.section > .wrap { position: relative; z-index: 1; }
+.section--paper::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgb(19 32 51 / 0.1) 1.3px, transparent 1.4px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(ellipse 46% 55% at 0% 8%, #000, transparent 70%); mask-image: radial-gradient(ellipse 46% 55% at 0% 8%, #000, transparent 70%); }
+.section:not(.section--paper):not(.section--dark) { background: radial-gradient(40rem 26rem at 100% 0%, rgb(255 197 51 / 0.1), transparent 70%), radial-gradient(34rem 24rem at 0% 100%, rgb(21 96 196 / 0.07), transparent 70%); }
+.section--dark::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background-image: radial-gradient(rgb(255 255 255 / 0.09) 1.2px, transparent 1.3px); background-size: 24px 24px; -webkit-mask-image: radial-gradient(ellipse 55% 60% at 100% 0%, #000, transparent 72%); mask-image: radial-gradient(ellipse 55% 60% at 100% 0%, #000, transparent 72%); }
+
+/* כרטיסים: אור שעוקב אחרי העכבר ופס צבע עליון */
+.tag__body { overflow: hidden; }
+.tag__body::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, #ff9d2e, var(--sun)); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.45s var(--ease); }
+a.tag__body:hover::before { transform: scaleX(1); }
+.tag__body::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; background: radial-gradient(16rem circle at var(--mx, 50%) var(--my, 0%), rgb(255 197 51 / 0.2), transparent 62%); }
+.tag:hover .tag__body::after { opacity: 1; }
+.tag__icon { background: linear-gradient(145deg, #fff3cc, #ffe08a); box-shadow: inset 0 0 0 1px rgb(255 197 51 / 0.5); }
+.steps li { transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+.steps li:hover { transform: translateY(-5px); box-shadow: var(--shadow-m); }
+.steps li::before { background: linear-gradient(145deg, #ffd766, var(--sun)); box-shadow: 0 6px 14px rgb(255 197 51 / 0.45); }
+
+/* תמונות ומסלולים: הטיה עדינה ותווית זכוכית */
+.photo, .track { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.5s var(--ease), box-shadow 0.4s ease; }
+.photo__tag { position: absolute; z-index: 2; bottom: 1rem; inset-inline-start: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 1rem 0.45rem 0.8rem; border-radius: 999px; font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; color: var(--ink); background: rgb(255 255 255 / 0.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 8px 22px rgb(14 27 46 / 0.22); }
+.photo__tag svg { width: 1.8rem; height: 1.8rem; padding: 0.35rem; border-radius: 50%; background: var(--sun); flex: none; }
+.photo img { transition: transform 0.9s var(--ease); }
+.photo:hover img { transform: scale(1.035); }
+.photo { overflow: visible; }
+.photo::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: var(--r-l); pointer-events: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); }
+
+/* בדיקה עצמית: טבעת התקדמות */
+.ring { position: relative; width: 8.5rem; height: 8.5rem; display: grid; place-items: center; }
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 10; }
+.ring__bg { stroke: rgb(19 32 51 / 0.14); }
+.ring__fg { stroke: var(--ink); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.7s var(--ease); }
+.ring .check__score { font-size: 2.1rem; line-height: 1; }
+
+/* כרטיסי בלוג ושאלות: פרטים קטנים */
+.post { transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.3s ease; }
+.post:hover { border-color: rgb(255 197 51 / 0.7); }
+.faq summary { transition: color 0.2s ease; }
+.faq summary:hover { color: var(--blue); }
+.faq details::details-content { block-size: 0; overflow: clip; transition: block-size 0.35s var(--ease), content-visibility 0.35s allow-discrete; }
+.faq details[open]::details-content { block-size: auto; }
+:root { interpolate-size: allow-keywords; }
+.form { position: relative; }
+.form::before { content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: calc(var(--r-l) + 2px); background: linear-gradient(135deg, var(--sun), rgb(64 120 210 / 0.7)); opacity: 0.9; }
+.cta-band__row { position: relative; overflow: hidden; }
+.cta-band__row::after { content: ""; position: absolute; width: 16rem; height: 16rem; border-radius: 50%; left: -5rem; bottom: -9rem; background: rgb(255 255 255 / 0.28); pointer-events: none; }
+.cta-band__row > * { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) { .float, .hero::before, .hero::after { animation: none; } @view-transition { navigation: none; } }
+html.a11y-still .float, html.a11y-still .hero::before, html.a11y-still .hero::after { animation: none !important; }
+@media print { .progress, .float { display: none !important; } }
+.photo.rv, .track.rv { transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }

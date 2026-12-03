@@ -50,6 +50,17 @@
     });
   }
 
+  /* פס התקדמות בגלילה וצל לכותרת העליונה */
+  var headerEl = $('.site-header'), ticking = false;
+  var onScroll = function () {
+    ticking = false;
+    var max = doc.documentElement.scrollHeight - window.innerHeight;
+    root.style.setProperty('--p', max > 0 ? (window.scrollY / max).toFixed(4) : '0');
+    if (headerEl) headerEl.classList.toggle('is-scrolled', window.scrollY > 12);
+  };
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
   /* תפריט נייד */
   var toggle = $('.nav-toggle'), nav = $('#site-nav');
   if (toggle && nav) {
@@ -75,12 +86,15 @@
       var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
       target.style.setProperty('--ry', (x * max).toFixed(2) + 'deg');
       target.style.setProperty('--rx', (-y * max).toFixed(2) + 'deg');
+      target.style.setProperty('--mx', ((x + 0.5) * 100).toFixed(1) + '%');
+      target.style.setProperty('--my', ((y + 0.5) * 100).toFixed(1) + '%');
     });
     el.addEventListener('pointerleave', function () {
       target.style.setProperty('--ry', '0deg'); target.style.setProperty('--rx', '0deg');
     });
   }
   $$('.tag').forEach(function (el) { tilt(el, $('.tag__body', el), 14); });
+  $$('.photo, .track').forEach(function (el) { tilt(el, el, 5); });
 
   /* כרטיס ביקור מתהפך */
   $$('.bcard').forEach(function (card) {
@@ -114,6 +128,8 @@
     var update = function () {
       var n = boxes.filter(function (b) { return b.checked; }).length, total = boxes.length;
       score.textContent = n + '/' + total;
+      var ring = $('[data-check-ring]', check);
+      if (ring) ring.style.strokeDashoffset = String(100 - (n / total) * 100);
       if (n === total) {
         title.textContent = 'נראה שהבסיס מכוסה';
         text.textContent = 'סימנתם את כל הסעיפים. ביקורת חיצונית אחת לשנה עוזרת לוודא שגם בשטח הדברים נראים כמו על הנייר.';

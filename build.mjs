@@ -194,7 +194,7 @@ ${cfg.hours ? `        <li>${esc(cfg.hours)}</li>` : ''}
   </div>
   <div class="wrap site-footer__legal">
     <span>© ${new Date().getFullYear()} ${esc(cfg.name)}. כל הזכויות שמורות.</span>
-    <span>המידע באתר כללי ואינו תחליף לייעוץ בטיחות או לייעוץ משפטי פרטני.</span>
+    <span>המידע באתר כללי ואינו תחליף לייעוץ בטיחות או לייעוץ משפטי פרטני. התמונות להמחשה בלבד.</span>
   </div>
 </footer>
 <a class="fab fab--wa" href="${WA}" target="_blank" rel="noopener" aria-label="שליחת הודעה בוואטסאפ">${icon('whatsapp')}</a>
@@ -252,6 +252,16 @@ const ctaBand = (L, h = 'רוצים לדעת איפה אתם עומדים?', t =
     </div>
   </div>
 </section>`;
+
+// תמונות אווירה (להמחשה) לצד כותרות המקטעים
+const PHOTOS = {
+  site: 'יועץ בטיחות ומנהל עבודה צוחקים מול טאבלט באתר תשתית, ברקע גשר בבנייה ועגורן',
+  plant: 'יועץ בטיחות מסביר למנהל מפעל על מיגון מכונה בקו ייצור',
+  briefing: 'יועץ בטיחות מעביר הדרכה לקבוצת עובדים עם קסדות ואפודים זוהרים בפתח מחסן',
+  meeting: 'יועץ בטיחות יושב עם שני מנהלים מול תוכניות, קסדה לבנה על השולחן',
+};
+const photo = (L, name, cls = '') => `<figure class="photo${cls ? ' ' + cls : ''}"><img src="${L('assets/photos/' + name + '-960.webp')}" srcset="${L('assets/photos/' + name + '-560.webp')} 560w, ${L('assets/photos/' + name + '-960.webp')} 960w" sizes="(max-width: 54rem) 92vw, 30rem" width="960" height="960" alt="${esc(PHOTOS[name])}" loading="lazy" decoding="async"></figure>`;
+const split = (L, head, name, flip = false) => `<div class="split${flip ? ' split--flip' : ''}">${head}${photo(L, name)}</div>`;
 
 const tracksBlock = (L) => `<ul class="tracks">${tracks.map((t) => `<li class="track track--${t.id}"><span class="track__label">${icon(t.icon)}${esc(t.label)}</span><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p><ul class="ticks">${t.points.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul><a class="btn ${t.id === 'long' ? 'btn--primary' : 'btn--ink'}" href="${L('contact.html')}">${esc(t.cta)}</a></li>`).join('')}</ul>`;
 
@@ -347,21 +357,21 @@ pages.push({
 
 <section class="section" id="services" aria-labelledby="services-h">
   <div class="wrap">
-    <div class="section__head"><p class="eyebrow">שירותי בטיחות בעבודה</p><h2 id="services-h">שירותי בטיחות שמותאמים למקום העבודה שלכם</h2><p>מהסיור הראשון בשטח ועד תיק בטיחות מסודר שמוכן לביקורת של מפקח עבודה.</p></div>
+    ${split(L, `<div class="section__head"><p class="eyebrow">שירותי בטיחות בעבודה</p><h2 id="services-h">שירותי בטיחות שמותאמים למקום העבודה שלכם</h2><p>מהסיור הראשון בשטח ועד תיק בטיחות מסודר שמוכן לביקורת של מפקח עבודה.</p></div>`, 'plant', false)}
     <ul class="tags">${services.map((s) => `<li class="tag"><a class="tag__body" href="${L('services/' + s.id + '.html')}">${icon(s.icon, 'tag__icon')}<h3>${esc(s.title)}</h3><p>${esc(s.short)}</p><span class="tag__more">לפרטים ${icon('arrow')}</span></a></li>`).join('')}</ul>
   </div>
 </section>
 
 <section class="section section--paper" id="tracks" aria-labelledby="tracks-h">
   <div class="wrap">
-    <div class="section__head"><p class="eyebrow">מסלולי ליווי</p><h2 id="tracks-h">ליווי קצר מועד או ארוך טווח</h2><p>יש מקומות שצריכים מענה לפרויקט אחד, ויש שרוצים שגרה קבועה. בוחרים את מה שמתאים לכם, ואפשר לעבור ממסלול למסלול.</p></div>
+    ${split(L, `<div class="section__head"><p class="eyebrow">מסלולי ליווי</p><h2 id="tracks-h">ליווי קצר מועד או ארוך טווח</h2><p>יש מקומות שצריכים מענה לפרויקט אחד, ויש שרוצים שגרה קבועה. בוחרים את מה שמתאים לכם, ואפשר לעבור ממסלול למסלול.</p></div>`, 'meeting', true)}
     ${tracksBlock(L)}
   </div>
 </section>
 
 <section class="section" id="process" aria-labelledby="process-h">
   <div class="wrap">
-    <div class="section__head"><p class="eyebrow">איך עובדים</p><h2 id="process-h">חמישה שלבים, מהסיור הראשון ועד שגרת בטיחות</h2></div>
+    ${split(L, `<div class="section__head"><p class="eyebrow">איך עובדים</p><h2 id="process-h">חמישה שלבים, מהסיור הראשון ועד שגרת בטיחות</h2></div>`, 'site', false)}
     <ol class="steps">${steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>
   </div>
 </section>
@@ -400,7 +410,7 @@ pages.push({
 
 <section class="section section--paper" id="blog" aria-labelledby="blog-h">
   <div class="wrap">
-    <div class="section__head"><p class="eyebrow">בלוג בטיחות בעבודה</p><h2 id="blog-h">מדריכים מעשיים למעסיקים ולמנהלים</h2><p>מה החוק דורש, מה עושים בפועל, ומה בודקים לפני שמפקח עבודה מגיע.</p></div>
+    ${split(L, `<div class="section__head"><p class="eyebrow">בלוג בטיחות בעבודה</p><h2 id="blog-h">מדריכים מעשיים למעסיקים ולמנהלים</h2><p>מה החוק דורש, מה עושים בפועל, ומה בודקים לפני שמפקח עבודה מגיע.</p></div>`, 'briefing', true)}
     <ul class="posts">${articles.slice(0, 3).map((a, i) => postCard(L, a, i)).join('')}</ul>
     <div class="section__foot"><a class="btn btn--ink" href="${L('blog/')}">לכל ${articles.length} המאמרים בבלוג</a></div>
   </div>
@@ -454,6 +464,8 @@ pages.push({
 ${ctaBand(L)}`,
 });
 
+const SERVICE_PHOTO = { construction: 'site', 'risk-survey': 'plant', training: 'briefing', 'safety-officer': 'meeting' };
+
 // שירותים: עמוד נפרד לכל שירות
 services.forEach((s, idx) => {
   const seo = serviceSeo[s.id];
@@ -475,6 +487,7 @@ services.forEach((s, idx) => {
 <section class="section section--paper">
   <div class="wrap article">
     <div class="prose">
+      ${SERVICE_PHOTO[s.id] ? photo(L, SERVICE_PHOTO[s.id], 'photo--wide') : ''}
       ${s.long.map((x) => `<p>${x}</p>`).join('')}
       <h2>מה מקבלים</h2>
       <ul class="ticks">${s.gets.map((g) => `<li>${icon('check')}<span>${esc(g)}</span></li>`).join('')}</ul>

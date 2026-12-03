@@ -41,7 +41,7 @@
         setTimeout(function () { el.classList.remove('rv', 'is-in'); el.style.transitionDelay = ''; }, 1400);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-    $$('.section__head, .tag, .track, .post, .steps li, .faq details, .check__list li, .check__result, .about__text, .bcard-wrap, .contact__info, .form, .service, .cta-band__row').forEach(function (el) {
+    $$('.section__head, .photo, .tag, .track, .post, .steps li, .faq details, .check__list li, .check__result, .about__text, .bcard-wrap, .contact__info, .form, .service, .cta-band__row').forEach(function (el) {
       if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return; // מה שכבר על המסך נשאר גלוי
       var sibs = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
       el.style.transitionDelay = Math.min(sibs, 5) * 70 + 'ms';

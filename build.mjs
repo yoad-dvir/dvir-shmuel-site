@@ -6,7 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { build as esbuild } from 'esbuild';
 import { createHash } from 'node:crypto';
 import { services, sectors, steps, faq, checklist, about, serviceSeo, tracks } from './src/content/site.mjs';
-import { articles } from './src/content/articles.mjs';
+import { articles as baseArticles } from './src/content/articles.mjs';
+import { moreArticles } from './src/content/articles2.mjs';
+const articles = [...baseArticles, ...moreArticles];
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const cfg = JSON.parse(readFileSync(join(ROOT, 'site.config.json'), 'utf8'));

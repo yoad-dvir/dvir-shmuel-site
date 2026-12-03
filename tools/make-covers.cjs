@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const esbuild = require('esbuild');
 const fs = require('fs'), path = require('path');
-const PALETTE = { helmet: 'blue', training: 'mint', building: 'warm', ladder: 'blue', plan: 'peach', survey: 'lilac', folder: 'warm', alert: 'mint', shield: 'lilac', users: 'peach', hook: 'lilac', sun: 'blue' };
+const PALETTE = { helmet: 'blue', training: 'mint', building: 'warm', ladder: 'blue', plan: 'peach', survey: 'lilac', folder: 'warm', alert: 'mint', shield: 'lilac', users: 'peach', hook: 'lilac', sun: 'blue', forklift: 'blue', barrel: 'peach', medkit: 'warm', earmuffs: 'blue', bolt: 'lilac', tank: 'warm', scaffold: 'blue', gavel: 'lilac', medical: 'mint', contractors: 'peach', youth: 'warm' };
 (async () => {
   const js = (await esbuild.build({ entryPoints: [path.join(__dirname, 'covers-entry.js')], bundle: true, format: 'iife', write: false, logLevel: 'warning' })).outputFiles[0].text;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

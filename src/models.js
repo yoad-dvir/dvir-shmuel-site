@@ -7,10 +7,10 @@ const INK = 0x14181f;
 const ORANGE = 0xff6a13;
 const BLUE = 0x0b5cad;
 
-export function buildHelmet() {
+export function buildHelmet(shell = 0xffb800) {
   const g = new THREE.Group();
   const shellMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffb800, roughness: 0.38, metalness: 0.0, clearcoat: 0.5, clearcoatRoughness: 0.3,
+    color: shell, roughness: 0.38, metalness: 0.0, clearcoat: 0.5, clearcoatRoughness: 0.3,
   });
   const darkMat = new THREE.MeshStandardMaterial({ color: 0x232a34, roughness: 0.8 });
 
@@ -256,5 +256,97 @@ function helmetScene() {
   return G(put(scaled(buildHelmet(), 1.25), -0.15, 0.06, 0, 0, 0.5), put(scaled(buildCone(), 0.9), 1.6, 0, 0.7), put(scaled(buildWarningSign(), 0.9), -1.55, 0.48, 0.75, 0, 0.5));
 }
 
+function forklift() {
+  const g = G(put(box(1.25, 0.72, 0.95, C.orange, 0.14), 0.2, 0.62, 0), put(box(0.55, 0.66, 0.97, C.navy, 0.14), 0.98, 0.58, 0), put(box(0.42, 0.14, 0.5, C.navy, 0.06), 0.35, 1.04, 0), put(box(0.12, 0.5, 0.5, C.navy, 0.05), 0.6, 1.25, 0),
+    put(box(1.2, 0.07, 1.0, C.navy, 0.03), 0.25, 1.95, 0), put(box(0.09, 2.3, 0.09, C.steel, 0.02, metal), -0.55, 1.2, 0.32), put(box(0.09, 2.3, 0.09, C.steel, 0.02, metal), -0.55, 1.2, -0.32), put(box(0.09, 0.09, 0.72, C.steel, 0.02, metal), -0.55, 2.3, 0), put(box(0.1, 0.55, 0.78, C.navy, 0.03), -0.64, 0.7, 0),
+    put(box(0.95, 0.06, 0.15, C.steel, 0.02, metal), -1.15, 0.34, 0.24), put(box(0.95, 0.06, 0.15, C.steel, 0.02, metal), -1.15, 0.34, -0.24), put(box(0.85, 0.1, 0.85, C.wood, 0.02), -1.15, 0.43, 0), put(box(0.74, 0.62, 0.74, 0xe9c08a, 0.05), -1.15, 0.79, 0), put(box(0.76, 0.08, 0.2, C.navy, 0.02), -1.15, 0.79, 0));
+  [[-0.3, 0.3], [0.9, 0.24]].forEach(([x, r]) => [0.52, -0.52].forEach((z) => g.add(put(cyl(r, r, 0.22, C.ink), x, r, z, H), put(cyl(r * 0.45, r * 0.45, 0.24, C.sun), x, r, z, H))));
+  [[-0.3, 0.42], [-0.3, -0.42], [0.78, 0.42], [0.78, -0.42]].forEach(([x, z]) => g.add(put(box(0.07, 1.0, 0.07, C.navy, 0.02), x, 1.45, z)));
+  return g;
+}
+
+function barrel() {
+  const drum = G(put(cyl(0.6, 0.6, 1.6, C.blue), 0, 0.8, 0), put(cyl(0.56, 0.56, 0.06, 0x1f56b3), 0, 1.61, 0), put(cyl(0.09, 0.09, 0.08, C.sun), 0.25, 1.67, 0.1));
+  [0.38, 0.8, 1.22].forEach((y) => drum.add(put(tor(0.61, 0.035, 0x1f56b3), 0, y, 0, H)));
+  drum.add(put(box(0.56, 0.56, 0.04, C.orange, 0.05), 0, 0.82, 0.61, 0, 0, Math.PI / 4), put(box(0.07, 0.22, 0.03, C.ink, 0.02), 0, 0.87, 0.64), put(sph(0.045, C.ink), 0, 0.69, 0.64));
+  const can = G(put(box(0.7, 0.9, 0.5, C.sun, 0.12), 0, 0.45, 0), put(cyl(0.1, 0.1, 0.12, C.navy), -0.18, 0.95, 0), put(tor(0.16, 0.04, C.navy, Math.PI), 0.12, 0.9, 0), put(box(0.36, 0.36, 0.03, C.red, 0.04), 0, 0.45, 0.26, 0, 0, Math.PI / 4));
+  const sheet = G(box(0.8, 1.05, 0.04, C.paper, 0.04), put(box(0.24, 0.24, 0.02, C.red, 0.03), -0.2, 0.3, 0.03, 0, 0, Math.PI / 4), put(box(0.3, 0.06, 0.02, C.line, 0.02), 0.15, 0.34, 0.03), put(box(0.3, 0.06, 0.02, C.line, 0.02), 0.15, 0.22, 0.03));
+  for (let i = 0; i < 4; i += 1) sheet.add(put(box(0.6, 0.055, 0.02, C.line, 0.02), 0, 0.02 - i * 0.13, 0.03));
+  return G(put(drum, -0.2, 0, -0.2), put(can, 1.05, 0, 0.55, 0, -0.3), put(sheet, -1.25, 0.56, 0.6, -0.3, 0.35));
+}
+
+function medkit() {
+  const kit = G(put(box(1.8, 1.2, 0.75, C.green, 0.15), 0, 0.6, 0), put(box(1.82, 0.05, 0.77, 0x1b8658, 0.02), 0, 0.87, 0), put(box(0.6, 0.2, 0.06, C.paper, 0.04), 0, 0.48, 0.38), put(box(0.2, 0.6, 0.06, C.paper, 0.04), 0, 0.48, 0.38), put(tor(0.3, 0.05, C.paper, Math.PI), 0, 1.2, 0));
+  const roll = G(put(cyl(0.26, 0.26, 0.4, C.paper), 0, 0.26, 0, H), put(cyl(0.09, 0.09, 0.42, C.line), 0, 0.26, 0, H), put(box(0.5, 0.02, 0.4, C.paper, 0.01), 0.3, 0.02, 0));
+  const bottle = G(put(cyl(0.2, 0.2, 0.5, 0xffa94d), 0, 0.25, 0), put(cyl(0.21, 0.21, 0.14, C.paper), 0, 0.57, 0), put(box(0.3, 0.2, 0.02, C.paper, 0.02), 0, 0.25, 0.2));
+  return G(put(kit, -0.2, 0, -0.2), put(roll, 1.2, 0, 0.7, 0, 0.5), put(bottle, -1.35, 0, 0.6));
+}
+
+function earmuffs() {
+  const cup = (x) => G(put(cyl(0.5, 0.5, 0.34, C.orange), x, 0, 0, 0, 0, H), put(cyl(0.42, 0.42, 0.42, C.navy), x * 0.93, 0, 0, 0, 0, H));
+  const muffs = G(cup(-0.78), cup(0.78), put(tor(0.82, 0.075, C.navy, Math.PI), 0, 0.1, 0), put(box(0.5, 0.12, 0.22, C.orange, 0.05), 0, 0.92, 0));
+  const speaker = G(put(box(0.7, 1.0, 0.5, C.navy, 0.1), 0, 0.5, 0), put(cyl(0.24, 0.24, 0.06, C.steel, metal), 0, 0.38, 0.26, H), put(cyl(0.11, 0.11, 0.06, C.steel, metal), 0, 0.78, 0.26, H));
+  const waves = G(); [0.35, 0.6, 0.85].forEach((r, i) => waves.add(put(tor(r, 0.04, [C.sun, C.orange, C.red][i], Math.PI / 2), 0, 0, 0, 0, 0, -Math.PI / 4)));
+  return G(put(muffs, 0.75, 0.55, 0.2, 0, -0.25), put(speaker, -1.75, 0, -0.1, 0, 0.5), put(waves, -1.25, 0.6, 0.25));
+}
+
+function bolt() {
+  const sh = new THREE.Shape(); [[0.18, 1.25], [-0.5, 0.02], [-0.06, 0.02], [-0.24, -1.1], [0.55, 0.28], [0.1, 0.28], [0.45, 1.25]].forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y)));
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 4 }); geo.center();
+  const flash = M(geo, C.sun, { emissive: 0xff9d00, emissiveIntensity: 0.2 });
+  const plate = G(box(1.0, 1.0, 0.14, C.paper, 0.14), put(cyl(0.3, 0.3, 0.05, 0xe7ecf3), 0, 0, 0.07, H), put(cyl(0.05, 0.05, 0.08, C.navy), -0.12, 0.02, 0.09, H), put(cyl(0.05, 0.05, 0.08, C.navy), 0.12, 0.02, 0.09, H));
+  const plug = G(put(box(0.42, 0.42, 0.5, C.navy, 0.12), 0, 0.21, 0), put(cyl(0.035, 0.035, 0.22, C.steel, metal), -0.1, 0.21, 0.34, H), put(cyl(0.035, 0.035, 0.22, C.steel, metal), 0.1, 0.21, 0.34, H), put(tor(0.45, 0.05, C.navy, Math.PI * 0.8), 0, 0.05, -0.65, H, 0, 0.3));
+  const rcd = G(put(box(0.55, 0.9, 0.4, C.paper, 0.06), 0, 0.45, 0), put(box(0.16, 0.3, 0.1, C.blue, 0.03), 0, 0.55, 0.22), put(cyl(0.05, 0.05, 0.05, C.sun), 0, 0.22, 0.21, H));
+  return G(put(flash, -0.1, 1.3, 0), put(plate, 1.25, 0.62, -0.3, -0.15, -0.3), put(plug, 0.95, 0, 0.85, 0, 2.4), put(rcd, -1.35, 0, 0.25, 0, 0.35));
+}
+
+function tank() {
+  const g = G(put(cyl(0.85, 0.85, 2.2, C.sky), 0, 1.05, 0, 0, 0, H), put(scaled(sph(0.85, C.sky), 1), -1.1, 1.05, 0), put(sph(0.85, C.sky), 1.1, 1.05, 0));
+  g.children[1].scale.set(0.45, 1, 1); g.children[2].scale.set(0.45, 1, 1);
+  [-0.7, 0.7].forEach((x) => g.add(put(box(0.2, 0.5, 1.3, C.navy, 0.05), x, 0.25, 0), put(tor(0.86, 0.04, 0x6f9fe6), x, 1.05, 0, 0, H)));
+  g.add(put(cyl(0.34, 0.34, 0.3, C.navy), 0.3, 1.95, 0), put(tor(0.34, 0.05, C.sun), 0.3, 2.1, 0, H), put(cyl(0.3, 0.3, 0.04, C.ink), 0.3, 2.1, 0));
+  const lad = G(put(box(0.07, 2.3, 0.07, C.sun, 0.02), -0.25, 1.15, 0), put(box(0.07, 2.3, 0.07, C.sun, 0.02), 0.25, 1.15, 0)); for (let i = 0; i < 6; i += 1) lad.add(put(cyl(0.03, 0.03, 0.5, C.steel, metal), 0, 0.3 + i * 0.36, 0, 0, 0, H));
+  const meter = G(put(box(0.34, 0.56, 0.16, C.sun, 0.06), 0, 0.28, 0), put(box(0.24, 0.18, 0.02, C.navy, 0.02), 0, 0.38, 0.09), put(cyl(0.04, 0.04, 0.03, C.red), 0, 0.16, 0.09, H));
+  return G(g, put(lad, 0.3, 0, 1.05, -0.2), put(meter, -1.55, 0, 0.9, 0, 0.4), put(scaled(buildWarningSign(), 0.8), 1.75, 0.42, 0.9, 0, -0.4));
+}
+
+function scaffold() {
+  const g = G(); const pole = (x, z) => g.add(put(cyl(0.045, 0.045, 3.0, C.steel, metal), x, 1.5, z), put(cyl(0.12, 0.12, 0.05, C.navy), x, 0.025, z));
+  [[-0.9, 0.4], [0.9, 0.4], [-0.9, -0.4], [0.9, -0.4]].forEach(([x, z]) => pole(x, z));
+  [1.0, 2.0].forEach((y) => { g.add(put(box(1.95, 0.08, 0.86, C.wood, 0.02), 0, y, 0), put(box(1.95, 0.16, 0.03, C.sun, 0.01), 0, y + 0.12, 0.42)); [0.4, -0.4].forEach((z) => g.add(put(cyl(0.035, 0.035, 1.8, C.steel, metal), 0, y - 0.07, z, 0, 0, H))); });
+  [0.4, -0.4].forEach((z) => g.add(put(cyl(0.035, 0.035, 1.8, C.sun), 0, 2.95, z, 0, 0, H), put(cyl(0.03, 0.03, 1.8, C.sun), 0, 2.5, z, 0, 0, H)));
+  [-0.9, 0.9].forEach((x) => g.add(put(cyl(0.03, 0.03, 0.8, C.sun), x, 2.95, 0, H), put(cyl(0.03, 0.03, 0.8, C.steel, metal), x, 0.93, 0, H)));
+  g.add(put(cyl(0.03, 0.03, 2.1, C.steel, metal), 0, 0.5, -0.4, 0, 0, 1.08), put(scaled(buildHelmet(), 0.26), 0.45, 2.06, 0, 0, 0.5), put(scaled(buildCone(), 0.7), 1.5, 0, 0.8));
+  return g;
+}
+
+function gavel() {
+  const WD = 0x9b6a35, WD2 = 0x7d5226;
+  const mallet = G(put(cyl(0.27, 0.27, 0.9, WD), 0, 0, 0, 0, 0, H), put(tor(0.275, 0.03, C.sun), -0.3, 0, 0, 0, H), put(tor(0.275, 0.03, C.sun), 0.3, 0, 0, 0, H), put(cyl(0.055, 0.065, 1.5, WD2), 0, -0.8, 0));
+  put(mallet, 0.1, 1.05, 0.1, 0.25, 0.3, -0.75);
+  const doc = G(box(0.9, 1.2, 0.04, C.paper, 0.04), put(cyl(0.16, 0.16, 0.03, C.red), 0.2, -0.35, 0.03, H)); for (let i = 0; i < 4; i += 1) doc.add(put(box(0.62, 0.055, 0.02, C.line, 0.02), 0, 0.38 - i * 0.15, 0.03));
+  return G(put(cyl(0.6, 0.66, 0.2, WD2), -0.55, 0.1, 0.1), put(cyl(0.5, 0.5, 0.04, WD), -0.55, 0.22, 0.1), mallet, put(scaled(buildHelmet(), 0.62), 1.35, 0.03, 0.55, 0, -0.5), put(doc, -1.5, 0.64, -0.5, -0.25, 0.4));
+}
+
+function medical() {
+  const mon = G(put(box(1.6, 1.1, 0.22, C.navy, 0.12), 0, 1.05, 0), put(box(1.4, 0.9, 0.04, 0x25405f, 0.06), 0, 1.05, 0.11), put(box(0.3, 0.45, 0.16, C.navy, 0.04), 0, 0.3, 0), put(box(0.8, 0.08, 0.4, C.navy, 0.04), 0, 0.04, 0));
+  [[-0.55, 0, 0.3, 0], [-0.33, 0.12, 0.3, 0.9], [-0.15, -0.02, 0.42, -1.05], [0.05, 0.06, 0.34, 1.1], [0.22, 0, 0.16, -0.9], [0.45, -0.07, 0.34, 0]].forEach(([x, y, w, rz]) => mon.add(put(box(w, 0.05, 0.03, C.sun, 0.02), x, 1.05 + y, 0.14, 0, 0, rz)));
+  const cross = G(box(0.9, 0.3, 0.3, C.green, 0.08), box(0.3, 0.9, 0.3, C.green, 0.08));
+  const rack = G(put(box(1.0, 0.12, 0.36, C.paper, 0.04), 0, 0.06, 0), put(box(1.0, 0.08, 0.36, C.paper, 0.03), 0, 0.5, 0));
+  [C.red, C.sun, C.blue].forEach((col, i) => rack.add(put(cyl(0.1, 0.1, 0.8, 0xdff0ff, { transparent: true, opacity: 0.5, roughness: 0.05 }), -0.3 + i * 0.3, 0.5, 0), put(cyl(0.085, 0.085, 0.3 + i * 0.1, col), -0.3 + i * 0.3, 0.25 + i * 0.05, 0)));
+  return G(put(mon, -0.45, 0, -0.35, 0, 0.25), put(cross, 1.25, 0.55, 0.5, 0, -0.4), put(rack, -0.9, 0, 1.0, 0, 0.3));
+}
+
+function twoHelmets() {
+  const badge = G(box(0.62, 0.86, 0.05, C.paper, 0.06), put(box(0.62, 0.2, 0.06, C.blue, 0.04), 0, 0.33, 0), put(sph(0.12, C.skin), 0, 0.02, 0.04), put(cap(0.13, 0.1, C.navy), 0, -0.22, 0.03), put(tor(0.3, 0.025, C.orange, Math.PI), 0, 0.43, 0));
+  return G(put(scaled(buildHelmet(), 1.0), -0.95, 0.05, -0.1, 0, 0.6), put(scaled(buildHelmet(0xf4f6fa), 1.0), 1.1, 0.05, 0.35, 0, -0.2), put(badge, 0.05, 0.6, 1.25, -0.3, 0.1));
+}
+
+function youth() {
+  const pack = G(put(box(1.1, 1.35, 0.6, C.sky, 0.28), 0, 0.68, 0), put(box(0.8, 0.5, 0.2, C.blue, 0.14), 0, 0.42, 0.34), put(box(0.3, 0.06, 0.04, C.paper, 0.02), 0, 0.5, 0.45), put(tor(0.2, 0.045, C.navy, Math.PI), 0, 1.36, 0));
+  const clock = G(put(cyl(0.6, 0.6, 0.12, C.paper), 0, 0, 0, H), put(tor(0.6, 0.06, C.navy), 0, 0, 0), put(box(0.06, 0.38, 0.03, C.navy, 0.02), 0, 0.16, 0.08), put(box(0.3, 0.06, 0.03, C.orange, 0.02), 0.13, 0, 0.08), put(sph(0.05, C.navy), 0, 0, 0.08));
+  return G(put(pack, -0.75, 0, -0.2, 0, 0.35), put(clock, 0.95, 0.75, -0.3, -0.1, -0.3), put(cyl(0.3, 0.36, 0.14, C.navy), 0.95, 0.07, -0.3), put(scaled(buildHelmet(), 0.6), 0.75, 0.03, 0.95, 0, -0.4));
+}
+
 // שם האיור כפי שמופיע בשדה icon של כל מאמר
-export const COVERS = { helmet: helmetScene, training, building, ladder, plan, survey, folder, alert: firstAid, shield: ppe, users: people, hook, sun: heat };
+export const COVERS = { helmet: helmetScene, training, building, ladder, plan, survey, folder, alert: firstAid, shield: ppe, users: people, hook, sun: heat, forklift, barrel, medkit, earmuffs, bolt, tank, scaffold, gavel, medical, contractors: twoHelmets, youth };

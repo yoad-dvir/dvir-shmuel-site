@@ -348,5 +348,15 @@ function youth() {
   return G(put(pack, -0.75, 0, -0.2, 0, 0.35), put(clock, 0.95, 0.75, -0.3, -0.1, -0.3), put(cyl(0.3, 0.36, 0.14, C.navy), 0.95, 0.07, -0.3), put(scaled(buildHelmet(), 0.6), 0.75, 0.03, 0.95, 0, -0.4));
 }
 
+function harness() {
+  const carabiner = G(tor(0.42, 0.075, C.steel, Math.PI * 2, metal), put(box(0.11, 0.62, 0.11, C.orange, 0.05), 0.42, 0, 0));
+  carabiner.scale.set(0.72, 1.25, 1);
+  const rope = G();
+  for (let i = 0; i < 5; i += 1) rope.add(put(tor(0.52 - (i % 2) * 0.03, 0.075, C.orange), 0, 0.08 + i * 0.13, 0, H));
+  rope.add(put(cap(0.075, 0.9, C.orange), 0.62, 0.68, 0, 0, 0, 0.35));
+  const anchor = G(put(box(0.5, 0.12, 0.5, C.navy, 0.04), 0, 0.06, 0), put(cyl(0.07, 0.07, 1.5, C.steel, metal), 0, 0.8, 0), put(tor(0.16, 0.05, C.steel, Math.PI * 2, metal), 0, 1.62, 0));
+  return G(put(scaled(buildHelmet(), 0.95), -1.0, 0.05, 0.1, 0, 0.5), put(rope, 0.75, 0, 0.75), put(anchor, 0.55, 0, -0.75), put(carabiner, 0.95, 1.62, -0.75, 0, 0.5));
+}
+
 // שם האיור כפי שמופיע בשדה icon של כל מאמר
-export const COVERS = { helmet: helmetScene, training, building, ladder, plan, survey, folder, alert: firstAid, shield: ppe, users: people, hook, sun: heat, forklift, barrel, medkit, earmuffs, bolt, tank, scaffold, gavel, medical, contractors: twoHelmets, youth };
+export const COVERS = { helmet: helmetScene, training, building, ladder, plan, survey, folder, alert: firstAid, shield: ppe, users: people, hook, sun: heat, forklift, barrel, medkit, earmuffs, bolt, tank, scaffold, gavel, medical, contractors: twoHelmets, youth, harness };

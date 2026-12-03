@@ -166,7 +166,7 @@ ${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/g
   <div class="wrap site-footer__grid">
     <div>
       <a class="brand" href="${L('')}">${MARK}<span class="brand__text"><span class="brand__name">${esc(cfg.name)}</span><span class="brand__role">ייעוץ בטיחות בעבודה</span></span></a>
-      <p>${esc(cfg.tagline)}. ליווי בטיחות מקצה לקצה למפעלים, לפרויקטי תשתית, לאתרי בנייה ולעסקים, ב${esc(cfg.area)}.</p>
+      <p>${esc(cfg.tagline)}. ליווי בטיחות מקצה לקצה למפעלים, לפרויקטי תשתית ולעסקים, ב${esc(cfg.area)}.</p>
     </div>
     <div>
       <h2>שירותים</h2>
@@ -256,12 +256,12 @@ const ctaBand = (L, h = 'רוצים לדעת איפה אתם עומדים?', t =
 
 // תמונות אווירה (להמחשה) לצד כותרות המקטעים
 const PHOTOS = {
-  site: 'יועץ בטיחות ותיק מציג נתונים בטאבלט למהנדס ולעובד באתר תשתית, ברקע גשר בבנייה ועגורן',
+  site: 'יועץ בטיחות ותיק מציג נתונים בטאבלט למהנדס ולעובד באתר תשתית',
   plant: 'יועץ בטיחות ותיק ומנהל מפעל בוחנים ציוד בקו ייצור',
   briefing: 'יועץ בטיחות ותיק מעביר הדרכה לקבוצת עובדים מחייכים בפתח מחסן',
   meeting: 'יועץ בטיחות ותיק יושב עם שני מנהלים מול תוכניות, קסדה לבנה וכוסות קפה על השולחן',
 };
-const PHOTO_TAGS = { site: ['building', 'סיורי בטיחות באתר'], plant: ['survey', 'סקר סיכונים בשטח'], briefing: ['training', 'הדרכות לעובדים'], meeting: ['users', 'ליווי שוטף להנהלה'] };
+const PHOTO_TAGS = { site: ['helmet', 'סיורי בטיחות בשטח'], plant: ['survey', 'סקר סיכונים בשטח'], briefing: ['training', 'הדרכות לעובדים'], meeting: ['users', 'ליווי שוטף להנהלה'] };
 const photo = (L, name, cls = '') => `<figure class="photo${cls ? ' ' + cls : ''}">${cls ? '' : `<figcaption class="photo__tag">${icon(PHOTO_TAGS[name][0])}${PHOTO_TAGS[name][1]}</figcaption>`}<img src="${L('assets/photos/' + name + '-960.webp')}" srcset="${L('assets/photos/' + name + '-560.webp')} 560w, ${L('assets/photos/' + name + '-960.webp')} 960w" sizes="(max-width: 54rem) 92vw, 30rem" width="960" height="960" alt="${esc(PHOTOS[name])}" loading="lazy" decoding="async"></figure>`;
 const split = (L, head, name, flip = false) => `<div class="split${flip ? ' split--flip' : ''}">${head}${photo(L, name)}</div>`;
 
@@ -343,7 +343,7 @@ pages.push({
     <div class="hero__copy">
       <p class="badge">${icon('shield')}${esc(cfg.tagline)}</p>
       <h1><span class="hero__name">${esc(cfg.name)}</span><span class="hero__role">${esc(cfg.role)}</span></h1>
-      <p class="hero__lead">ליווי בטיחות מקצה לקצה למפעלים, לפרויקטי תשתית, לאתרי בנייה ולעסקים: סקרי סיכונים, תכנית לניהול הבטיחות, הדרכות עובדים וממונה בטיחות במיקור חוץ. <strong>כדי שכל עובד יחזור הביתה בשלום.</strong></p>
+      <p class="hero__lead">ליווי בטיחות מקצה לקצה למפעלים, לפרויקטי תשתית ולעסקים: סקרי סיכונים, תכנית לניהול הבטיחות, הדרכות עובדים וממונה בטיחות במיקור חוץ. <strong>כדי שכל עובד יחזור הביתה בשלום.</strong></p>
       <div class="hero__actions">
         <a class="btn btn--primary" href="#contact">לתיאום שיחת ייעוץ</a>
         <a class="btn btn--ghost" href="${WA}" target="_blank" rel="noopener">${icon('whatsapp')}וואטסאפ</a>
@@ -445,7 +445,7 @@ pages.push({
 pages.push({
   path: 'services.html', current: 'services.html',
   title: `שירותי ייעוץ בטיחות וממונה בטיחות | ${cfg.name}`,
-  description: `כל שירותי הבטיחות במקום אחד: ממונה בטיחות חיצוני, סקר סיכונים, תכנית לניהול הבטיחות, הדרכות, בטיחות בבנייה, עבודה בגובה וחקירת תאונות.`,
+  description: `כל שירותי הבטיחות במקום אחד: ממונה בטיחות חיצוני, סקר סיכונים, תכנית לניהול הבטיחות, הדרכות, עבודה בגובה וחקירת תאונות.`,
   jsonld: [crumbsLd([['index.html', 'ראשי'], ['services.html', 'שירותים']]), { '@context': 'https://schema.org', '@graph': [businessLd, personLd] }],
   body: (L) => `${pageHead(L, [['', 'ראשי'], ['services.html', 'שירותים']], 'שירותי ייעוץ בטיחות בעבודה', 'ליווי מלא או שירות נקודתי, לפי מה שמקום העבודה שלכם צריך. כל שירות מתחיל בהבנה של השטח ושל האנשים שעובדים בו.')}
 <section class="section section--paper">
@@ -471,7 +471,7 @@ pages.push({
 ${ctaBand(L)}`,
 });
 
-const SERVICE_PHOTO = { construction: 'site', 'risk-survey': 'plant', training: 'briefing', 'safety-officer': 'meeting' };
+const SERVICE_PHOTO = { 'risk-survey': 'plant', training: 'briefing', 'safety-officer': 'meeting' };
 
 // שירותים: עמוד נפרד לכל שירות
 services.forEach((s, idx) => {
@@ -727,6 +727,12 @@ async function emit(outDir, preview) {
   writeFileSync(join(outDir, '_headers'), `/assets/*\n  Cache-Control: public, max-age=604800\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`);
   // GitHub Pages: בלי עיבוד Jekyll, וקובץ CNAME עם הדומיין (נוצר רק אחרי שהוגדר דומיין אמיתי)
   writeFileSync(join(outDir, '.nojekyll'), '');
+  // כתובות של דפים שהוסרו מפנות לדף הקרוב ביותר, כדי שקישור ישן לא יוביל לשגיאה
+  const MOVED = { 'services/construction.html': 'services.html', 'blog/construction-site-safety.html': 'blog/', 'blog/ladders-and-scaffolds.html': 'blog/ladder-safety.html' };
+  for (const [from, to] of Object.entries(MOVED)) {
+    const target = `${SITE}/${to}`;
+    writeFileSync(join(outDir, from), `<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<title>הדף עבר</title>\n<meta name="robots" content="noindex">\n<link rel="canonical" href="${target}">\n<meta http-equiv="refresh" content="0; url=${target}">\n</head>\n<body><p><a href="${target}">הדף עבר לכתובת חדשה</a></p></body>\n</html>\n`);
+  }
   const host = new URL(SITE).hostname;
   if (!host.endsWith('example.co.il')) writeFileSync(join(outDir, 'CNAME'), host + '\n');
 }

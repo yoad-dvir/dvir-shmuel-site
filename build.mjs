@@ -1,6 +1,6 @@
 // מחולל האתר. מריצים: npm run build
 // קורא את site.config.json ואת התוכן שב-src/content ומייצר אתר סטטי מלא בתיקייה dist.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as esbuild } from 'esbuild';
@@ -70,21 +70,8 @@ const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><re
 const HELMET_ART = `<svg viewBox="0 0 400 400" role="img" aria-label="קסדת בטיחות צהובה"><ellipse cx="200" cy="330" rx="150" ry="16" fill="#000" opacity=".35"/><path d="M70 250a130 130 0 0 1 260 0z" fill="#ffc61a"/><path d="M175 122h50v50h-50z" fill="#e0a800"/><rect x="172" y="104" width="56" height="150" rx="14" fill="#ffd54d"/><path d="M40 250h320a14 14 0 0 1 0 28H40a14 14 0 0 1 0-28z" fill="#e0a800"/><path d="M104 244a98 98 0 0 1 46-78" stroke="#fff" stroke-opacity=".55" stroke-width="10" fill="none" stroke-linecap="round"/></svg>`;
 
 /* איור שער למאמר */
-const cover = (name, seed = 0) => {
-  const flip = seed % 2 === 0;
-  const cx = flip ? 250 : 550;
-  const tint = ['#345c96', '#2b6f86', '#4a5aa0'][seed % 3];
-  return `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-<defs><linearGradient id="bg${seed}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e1b2e"/><stop offset="1" stop-color="#1c3152"/></linearGradient>
-<radialGradient id="gl${seed}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${tint}" stop-opacity=".9"/><stop offset="1" stop-color="${tint}" stop-opacity="0"/></radialGradient></defs>
-<rect width="800" height="400" fill="url(#bg${seed})"/>
-<circle cx="${cx}" cy="200" r="300" fill="url(#gl${seed})"/>
-<circle cx="${flip ? 700 : 100}" cy="${flip ? 40 : 360}" r="150" fill="#ffc533" opacity=".12"/>
-<circle cx="${flip ? 640 : 160}" cy="${flip ? 330 : 70}" r="46" fill="#ffc533" opacity=".22"/>
-<circle cx="${cx}" cy="200" r="112" fill="#ffffff" opacity=".07"/>
-<g transform="translate(${cx - 84} 116) scale(7)" fill="none" stroke="#ffc533" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name] || ICONS.shield}"/></g>
-</svg>`;
-};
+const COVER_NAMES = existsSync(join(ROOT, 'src/static/covers')) ? readdirSync(join(ROOT, 'src/static/covers')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)) : [];
+const cover = (L, name, cls = '') => `<img${cls ? ` class="${cls}"` : ''} src="${L('assets/covers/' + (COVER_NAMES.includes(name) ? name : 'helmet') + '.webp')}" width="1200" height="600" alt="" loading="lazy" decoding="async">`;
 
 /* ---------- קישורים ---------- */
 function linker(pagePath, preview) {
@@ -246,7 +233,7 @@ const crumbsLd = (items) => ({
 const pageHead = (L, items, h1, lead, extra = '') => `<div class="page-head on-dark"><div class="wrap page-head__in">${crumbs(L, items)}<h1>${h1}</h1>${lead ? `<p>${lead}</p>` : ''}${extra}</div></div><div class="tape" aria-hidden="true"></div>`;
 
 const postCard = (L, a, i, tag = 'h3') => `<li class="post">
-  <a class="post__cover" href="${L('blog/' + a.slug + '.html')}" tabindex="-1" aria-hidden="true">${cover(a.icon, i)}</a>
+  <a class="post__cover" href="${L('blog/' + a.slug + '.html')}" tabindex="-1" aria-hidden="true">${cover(L, a.icon)}</a>
   <div class="post__body">
     <div class="post__meta"><span class="chip">${esc(a.category)}</span><span>${a.readMin} דקות קריאה</span></div>
     <${tag}><a href="${L('blog/' + a.slug + '.html')}">${esc(a.title)}</a></${tag}>
@@ -578,7 +565,7 @@ articles.forEach((a, idx) => {
     jsonld: [crumbsLd([['index.html', 'ראשי'], ['blog/index.html', 'בלוג'], [path, a.title]]), {
       '@context': 'https://schema.org', '@type': 'BlogPosting', headline: a.title, description: a.description,
       datePublished: a.date, dateModified: a.updated || a.date, inLanguage: 'he-IL', articleSection: a.category,
-      mainEntityOfPage: canonical(path), image: `${SITE}/assets/og-image.png`,
+      mainEntityOfPage: canonical(path), image: `${SITE}/assets/covers/${COVER_NAMES.includes(a.icon) ? a.icon : 'helmet'}.webp`,
       author: { '@type': 'Person', name: cfg.name, url: `${SITE}/about.html` },
       publisher: { '@type': 'Organization', name: BRAND, logo: { '@type': 'ImageObject', url: `${SITE}/assets/icon-512.png` } },
     }],
@@ -586,6 +573,7 @@ articles.forEach((a, idx) => {
 <section class="section section--paper">
   <div class="wrap article">
     <article class="prose">
+      ${cover(L, a.icon, 'article__cover')}
       <div class="tldr"><h2>בקצרה</h2><ul>${a.tldr.map((x) => `<li>${x}</li>`).join('')}</ul></div>
       ${bodyHtml}
       <p class="disclaimer">המאמר נועד לתת מידע כללי בלבד ואינו מהווה ייעוץ בטיחות או ייעוץ משפטי. החקיקה מתעדכנת מעת לעת, ולכן לפני קבלת החלטות יש לבדוק את הנוסח המעודכן של החוק והתקנות ולהתייעץ עם איש מקצוע שמכיר את מקום העבודה.</p>

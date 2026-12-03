@@ -1,6 +1,7 @@
 // סצנת התלת־מימד של הדף הראשי: קסדת בטיחות, סרט אזהרה, קונוס, שלט ומגן.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { buildHelmet, buildCone, buildWarningSign, buildShield } from './models.js';
 
 const YELLOW = 0xffc61a;
 const INK = 0x14181f;
@@ -24,124 +25,6 @@ function hazardTexture() {
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
-}
-
-function buildHelmet() {
-  const g = new THREE.Group();
-  const shellMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffb800, roughness: 0.38, metalness: 0.0, clearcoat: 0.5, clearcoatRoughness: 0.3,
-  });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x232a34, roughness: 0.8 });
-
-  // כיפת הקסדה
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 72, 40, 0, Math.PI * 2, 0, Math.PI / 2), shellMat);
-  dome.scale.set(1, 0.86, 1.16);
-  g.add(dome);
-
-  // פנים הקסדה (נראה מלמטה)
-  const inner = new THREE.Mesh(
-    new THREE.SphereGeometry(0.96, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: 0x2b323d, roughness: 0.9, side: THREE.BackSide })
-  );
-  inner.scale.set(1, 0.84, 1.16);
-  g.add(inner);
-
-  // צלעות חיזוק לאורך הקסדה
-  [[0, 0.06, 1.0], [0.36, 0.04, 0.94], [-0.36, 0.04, 0.94]].forEach(([x, tube, r]) => {
-    const rib = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 14, 64, Math.PI), shellMat);
-    rib.rotation.y = Math.PI / 2;
-    rib.scale.set(1.16, 0.86 * (x === 0 ? 1 : 0.985), 1);
-    rib.position.x = x;
-    g.add(rib);
-  });
-
-  // שוליים ומצחייה
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.13, 0.075, 72), shellMat);
-  brim.scale.set(1, 1, 1.17);
-  brim.position.y = 0.02;
-  g.add(brim);
-  const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.93, 0.07, 64), shellMat);
-  visor.scale.set(1, 1, 0.9);
-  visor.position.set(0, 0.015, 0.62);
-  g.add(visor);
-
-  // רצועת ראש פנימית
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.05, 10, 64), darkMat);
-  band.rotation.x = Math.PI / 2;
-  band.scale.set(1, 1.14, 1);
-  band.position.y = -0.03;
-  g.add(band);
-
-  return g;
-}
-
-function buildCone() {
-  const g = new THREE.Group();
-  const orange = new THREE.MeshPhysicalMaterial({ color: ORANGE, roughness: 0.45, clearcoat: 0.3 });
-  const white = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.35 });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.27, 0.8, 40), orange);
-  body.position.y = 0.44;
-  g.add(body);
-  // פסים מחזירי אור: רדיוס הקונוס בגובה y הוא 0.27 - 0.275*y
-  [[0.34, 0.12], [0.58, 0.09]].forEach(([y, h]) => {
-    const rTop = 0.27 - 0.275 * (y + h / 2 - 0.04) + 0.006;
-    const rBot = 0.27 - 0.275 * (y - h / 2 - 0.04) + 0.006;
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, h, 40), white);
-    s.position.y = y;
-    g.add(s);
-  });
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.06, 0.72), new THREE.MeshStandardMaterial({ color: 0x1c2129, roughness: 0.7 }));
-  base.position.y = 0.03;
-  g.add(base);
-  return g;
-}
-
-function buildWarningSign() {
-  const g = new THREE.Group();
-  const black = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.5 });
-  const yellow = new THREE.MeshPhysicalMaterial({ color: YELLOW, roughness: 0.35, clearcoat: 0.5 });
-  const back = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.05, 3), black);
-  back.rotation.x = Math.PI / 2;
-  g.add(back);
-  const front = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.07, 3), yellow);
-  front.rotation.x = Math.PI / 2;
-  front.position.set(0, -0.005, 0);
-  g.add(front);
-  [1, -1].forEach((side) => {
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.24, 0.02), black);
-    bar.position.set(0, 0.03, 0.04 * side);
-    g.add(bar);
-    const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 20), black);
-    dot.rotation.x = Math.PI / 2;
-    dot.position.set(0, -0.16, 0.04 * side);
-    g.add(dot);
-  });
-  return g;
-}
-
-function buildShield() {
-  const g = new THREE.Group();
-  const s = new THREE.Shape();
-  s.moveTo(0, 0.5);
-  s.bezierCurveTo(0.2, 0.42, 0.34, 0.4, 0.42, 0.36);
-  s.bezierCurveTo(0.44, 0.02, 0.3, -0.32, 0, -0.5);
-  s.bezierCurveTo(-0.3, -0.32, -0.44, 0.02, -0.42, 0.36);
-  s.bezierCurveTo(-0.34, 0.4, -0.2, 0.42, 0, 0.5);
-  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 4, curveSegments: 24 });
-  geo.center();
-  g.add(new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: BLUE, roughness: 0.3, clearcoat: 0.6 })));
-  const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
-  [1, -1].forEach((side) => {
-    const a = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.2, 0.02), white);
-    a.position.set(-0.11, -0.06, 0.075 * side);
-    a.rotation.z = Math.PI / 4;
-    g.add(a);
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.38, 0.02), white);
-    b.position.set(0.075, 0.015, 0.075 * side);
-    b.rotation.z = -Math.PI / 4.6;
-    g.add(b);
-  });
-  return g;
 }
 
 export function initHero3D(canvas) {

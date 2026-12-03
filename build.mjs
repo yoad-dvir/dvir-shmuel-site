@@ -256,10 +256,10 @@ const ctaBand = (L, h = 'רוצים לדעת איפה אתם עומדים?', t =
 
 // תמונות אווירה (להמחשה) לצד כותרות המקטעים
 const PHOTOS = {
-  site: 'יועץ בטיחות ומנהל עבודה צוחקים מול טאבלט באתר תשתית, ברקע גשר בבנייה ועגורן',
-  plant: 'יועץ בטיחות מסביר למנהל מפעל על מיגון מכונה בקו ייצור',
-  briefing: 'יועץ בטיחות מעביר הדרכה לקבוצת עובדים עם קסדות ואפודים זוהרים בפתח מחסן',
-  meeting: 'יועץ בטיחות יושב עם שני מנהלים מול תוכניות, קסדה לבנה על השולחן',
+  site: 'יועץ בטיחות ותיק מציג נתונים בטאבלט למהנדס ולעובד באתר תשתית, ברקע גשר בבנייה ועגורן',
+  plant: 'יועץ בטיחות ותיק ומנהל מפעל בוחנים ציוד בקו ייצור',
+  briefing: 'יועץ בטיחות ותיק מעביר הדרכה לקבוצת עובדים מחייכים בפתח מחסן',
+  meeting: 'יועץ בטיחות ותיק יושב עם שני מנהלים מול תוכניות, קסדה לבנה וכוסות קפה על השולחן',
 };
 const PHOTO_TAGS = { site: ['building', 'סיורי בטיחות באתר'], plant: ['survey', 'סקר סיכונים בשטח'], briefing: ['training', 'הדרכות לעובדים'], meeting: ['users', 'ליווי שוטף להנהלה'] };
 const photo = (L, name, cls = '') => `<figure class="photo${cls ? ' ' + cls : ''}">${cls ? '' : `<figcaption class="photo__tag">${icon(PHOTO_TAGS[name][0])}${PHOTO_TAGS[name][1]}</figcaption>`}<img src="${L('assets/photos/' + name + '-960.webp')}" srcset="${L('assets/photos/' + name + '-560.webp')} 560w, ${L('assets/photos/' + name + '-960.webp')} 960w" sizes="(max-width: 54rem) 92vw, 30rem" width="960" height="960" alt="${esc(PHOTOS[name])}" loading="lazy" decoding="async"></figure>`;
@@ -294,7 +294,9 @@ const contactForm = (hTag = 'h3') => `<form class="form" id="contact-form" noval
   <p class="form__note">הפרטים משמשים לחזרה אליכם בלבד. לפרטים נוספים ראו את מדיניות הפרטיות.</p>
 </form>`;
 
-const businessCard = () => `<div class="bcard-wrap">
+const HAS_PORTRAIT = existsSync(join(ROOT, 'src/static/photos/dvir-640.webp'));
+const businessCard = (L) => `<div class="bcard-wrap">
+  ${HAS_PORTRAIT ? `<figure class="portrait"><img src="${L('assets/photos/dvir-640.webp')}" srcset="${L('assets/photos/dvir-320.webp')} 320w, ${L('assets/photos/dvir-640.webp')} 640w" sizes="15rem" width="640" height="640" alt="${esc(cfg.name)}, ${esc(cfg.role)}" loading="lazy" decoding="async"></figure>` : ''}
   <button class="bcard" type="button" aria-pressed="false" aria-label="כרטיס הביקור של ${esc(cfg.name)}. לחיצה הופכת את הכרטיס ומציגה פרטי קשר">
     <span class="bcard__inner">
       <span class="bcard__face bcard__front">
@@ -313,7 +315,7 @@ const businessCard = () => `<div class="bcard-wrap">
 </div>`;
 
 /* ---------- נתוני סכמה ---------- */
-const personLd = { '@type': 'Person', '@id': `${SITE}/#person`, name: cfg.name, alternateName: cfg.nameEn, jobTitle: cfg.role, url: `${SITE}/about.html`, worksFor: { '@id': `${SITE}/#business` } };
+const personLd = { '@type': 'Person', '@id': `${SITE}/#person`, image: `${SITE}/assets/photos/dvir-640.webp`, name: cfg.name, alternateName: cfg.nameEn, jobTitle: cfg.role, url: `${SITE}/about.html`, worksFor: { '@id': `${SITE}/#business` } };
 const sameAs = Object.values(cfg.social || {}).filter(Boolean);
 const businessLd = {
   '@type': 'ProfessionalService', '@id': `${SITE}/#business`, name: BRAND, url: `${SITE}/`,
@@ -409,7 +411,7 @@ pages.push({
       <ul class="ticks">${about.points.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>
       <p><a class="btn btn--line" href="${L('about.html')}">עוד על דביר ועל שיטת העבודה</a></p>
     </div>
-    ${businessCard()}
+    ${businessCard(L)}
   </div>
 </section>
 
@@ -534,7 +536,7 @@ pages.push({
       ${about.paragraphs.map((x) => `<p>${esc(x)}</p>`).join('')}
       <ul class="ticks">${about.points.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>
     </div>
-    ${businessCard()}
+    ${businessCard(L)}
   </div>
 </section>
 <section class="section section--paper">
@@ -589,7 +591,7 @@ articles.forEach((a, idx) => {
       author: { '@type': 'Person', name: cfg.name, url: `${SITE}/about.html` },
       publisher: { '@type': 'Organization', name: BRAND, logo: { '@type': 'ImageObject', url: `${SITE}/assets/icon-512.png` } },
     }],
-    body: (L) => `${pageHead(L, [['', 'ראשי'], ['blog/', 'בלוג'], [path, a.title]], esc(a.title), esc(a.description), `<div class="post__meta"><span class="chip">${esc(a.category)}</span><span>מאת ${esc(cfg.name)}</span><span>עודכן: <time datetime="${a.updated || a.date}">${heDate(a.updated || a.date)}</time></span><span>${a.readMin} דקות קריאה</span></div>`)}
+    body: (L) => `${pageHead(L, [['', 'ראשי'], ['blog/', 'בלוג'], [path, a.title]], esc(a.title), esc(a.description), `<div class="post__meta"><span class="chip">${esc(a.category)}</span><span class="byline">${HAS_PORTRAIT ? `<img class="avatar" src="${L('assets/photos/dvir-320.webp')}" width="40" height="40" alt="">` : ''}מאת ${esc(cfg.name)}</span><span>עודכן: <time datetime="${a.updated || a.date}">${heDate(a.updated || a.date)}</time></span><span>${a.readMin} דקות קריאה</span></div>`)}
 <section class="section section--paper">
   <div class="wrap article">
     <article class="prose">

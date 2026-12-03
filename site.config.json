@@ -1,0 +1,27 @@
+{
+  "_הסבר": "זה הקובץ היחיד שצריך לערוך. אחרי שינוי מריצים: npm run build",
+
+  "siteUrl": "https://www.example.co.il",
+
+  "name": "דביר שמואל",
+  "nameEn": "Dvir Shmuel",
+  "tagline": "יועץ הבטיחות מספר 1 בישראל",
+  "role": "יועץ בטיחות וממונה בטיחות בעבודה",
+
+  "phone": "050-5369875",
+  "phoneIntl": "972505369875",
+  "email": "dvirs2@bezeqint.net",
+  "area": "כל הארץ",
+  "hours": "ימים א׳–ה׳, 08:00–18:00",
+
+  "formEndpoint": "",
+
+  "social": {
+    "facebook": "",
+    "linkedin": "",
+    "instagram": ""
+  },
+
+  "googleSiteVerification": "",
+  "googleAnalyticsId": ""
+}

@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as esbuild } from 'esbuild';
 import { createHash } from 'node:crypto';
-import { services, sectors, steps, faq, checklist, about, serviceSeo } from './src/content/site.mjs';
+import { services, sectors, steps, faq, checklist, about, serviceSeo, tracks } from './src/content/site.mjs';
 import { articles } from './src/content/articles.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -65,21 +65,24 @@ const ICONS = {
 const icon = (name, cls = '') =>
   `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${ICONS[name] || ICONS.shield}"/></svg>`;
 
-const MARK = `<svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="8" fill="#ffc61a"/><path d="M9 31a15 15 0 0 1 30 0z" fill="#14181f"/><path d="M4 31h40v3.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#14181f"/><rect x="21" y="13.5" width="6" height="17" rx="2" fill="#14181f"/><path d="M19 31V18.5M29 31V18.5" stroke="#ffc61a" stroke-width="1.6"/><path d="M15 31a9 9 0 0 1 4-7.5" stroke="#ffc61a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
-const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="9" fill="#ffc61a"/><path d="M9 31a15 15 0 0 1 30 0z" fill="#14181f"/><path d="M4 31h40v3.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#14181f"/><rect x="21" y="13.5" width="6" height="17" rx="2" fill="#14181f"/><path d="M19 31V18.5M29 31V18.5" stroke="#ffc61a" stroke-width="1.6"/></svg>`;
+const MARK = `<svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="13" fill="#ffc533"/><path d="M9 31a15 15 0 0 1 30 0z" fill="#0e1b2e"/><path d="M4 31h40v3.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#0e1b2e"/><rect x="21" y="13.5" width="6" height="17" rx="2" fill="#0e1b2e"/><path d="M19 31V18.5M29 31V18.5" stroke="#ffc533" stroke-width="1.6"/><path d="M15 31a9 9 0 0 1 4-7.5" stroke="#ffc533" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#ffc533"/><path d="M9 31a15 15 0 0 1 30 0z" fill="#0e1b2e"/><path d="M4 31h40v3.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#0e1b2e"/><rect x="21" y="13.5" width="6" height="17" rx="2" fill="#0e1b2e"/><path d="M19 31V18.5M29 31V18.5" stroke="#ffc533" stroke-width="1.6"/></svg>`;
 const HELMET_ART = `<svg viewBox="0 0 400 400" role="img" aria-label="קסדת בטיחות צהובה"><ellipse cx="200" cy="330" rx="150" ry="16" fill="#000" opacity=".35"/><path d="M70 250a130 130 0 0 1 260 0z" fill="#ffc61a"/><path d="M175 122h50v50h-50z" fill="#e0a800"/><rect x="172" y="104" width="56" height="150" rx="14" fill="#ffd54d"/><path d="M40 250h320a14 14 0 0 1 0 28H40a14 14 0 0 1 0-28z" fill="#e0a800"/><path d="M104 244a98 98 0 0 1 46-78" stroke="#fff" stroke-opacity=".55" stroke-width="10" fill="none" stroke-linecap="round"/></svg>`;
 
 /* איור שער למאמר */
 const cover = (name, seed = 0) => {
   const flip = seed % 2 === 0;
-  const sx = flip ? 130 : 470;
+  const cx = flip ? 250 : 550;
+  const tint = ['#345c96', '#2b6f86', '#4a5aa0'][seed % 3];
   return `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-<defs><pattern id="hz${seed}" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="28" height="56" fill="#ffc61a"/><rect x="28" width="28" height="56" fill="#14181f"/></pattern>
-<pattern id="gr${seed}" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#232a35" stroke-width="1.5"/></pattern></defs>
-<rect width="800" height="400" fill="#171b22"/><rect width="800" height="400" fill="url(#gr${seed})"/>
-<rect x="${flip ? 560 : -40}" y="-80" width="280" height="560" fill="url(#hz${seed})" transform="skewX(${flip ? -16 : 16})"/>
-<circle cx="${sx + 100}" cy="200" r="132" fill="#232a35"/>
-<g transform="translate(${sx} 100) scale(8.33)" fill="none" stroke="#ffc61a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name] || ICONS.shield}"/></g>
+<defs><linearGradient id="bg${seed}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e1b2e"/><stop offset="1" stop-color="#1c3152"/></linearGradient>
+<radialGradient id="gl${seed}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${tint}" stop-opacity=".9"/><stop offset="1" stop-color="${tint}" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="400" fill="url(#bg${seed})"/>
+<circle cx="${cx}" cy="200" r="300" fill="url(#gl${seed})"/>
+<circle cx="${flip ? 700 : 100}" cy="${flip ? 40 : 360}" r="150" fill="#ffc533" opacity=".12"/>
+<circle cx="${flip ? 640 : 160}" cy="${flip ? 330 : 70}" r="46" fill="#ffc533" opacity=".22"/>
+<circle cx="${cx}" cy="200" r="112" fill="#ffffff" opacity=".07"/>
+<g transform="translate(${cx - 84} 116) scale(7)" fill="none" stroke="#ffc533" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name] || ICONS.shield}"/></g>
 </svg>`;
 };
 
@@ -130,7 +133,7 @@ function layout(p, preview) {
 <meta name="description" content="${esc(p.description)}">
 <meta name="robots" content="${p.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}">
 <link rel="canonical" href="${url}">
-<meta name="theme-color" content="#171b22">
+<meta name="theme-color" content="#0e1b2e">
 <meta name="format-detection" content="telephone=no">
 <meta name="author" content="${esc(cfg.name)}">${p.article ? `\n<meta property="article:published_time" content="${p.article.published}">\n<meta property="article:modified_time" content="${p.article.modified}">\n<meta property="article:section" content="${esc(p.article.section)}">` : ''}
 ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(cfg.googleSiteVerification)}">\n` : ''}<meta property="og:locale" content="he_IL">
@@ -151,9 +154,9 @@ ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="$
 <link rel="apple-touch-icon" href="${L('assets/apple-touch-icon.png')}">
 <link rel="manifest" href="${L('site.webmanifest')}">
 <link rel="alternate" type="application/rss+xml" title="${esc(BRAND)} · בלוג" href="${L('feed.xml')}">
-<link rel="preload" href="${L('assets/fonts/heebo-hebrew.woff2')}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${L('assets/fonts/karantina-hebrew.woff2')}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${L('assets/styles.css')}">
+<link rel="preload" href="${L('assets/fonts/rubik-hebrew.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${L('assets/fonts/assistant-hebrew.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${L('assets/styles.css')}?v=${V.css}">
 ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 ${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(cfg.googleAnalyticsId)}"></script>\n<script>${GA_INLINE}</script>` : ''}`;
 
@@ -173,7 +176,7 @@ ${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/g
   <div class="wrap site-footer__grid">
     <div>
       <a class="brand" href="${L('')}">${MARK}<span class="brand__text"><span class="brand__name">${esc(cfg.name)}</span><span class="brand__role">ייעוץ בטיחות בעבודה</span></span></a>
-      <p>${esc(cfg.tagline)}. ליווי בטיחות מקצה לקצה למפעלים, לאתרי בנייה, לעסקים ולמוסדות, ב${esc(cfg.area)}.</p>
+      <p>${esc(cfg.tagline)}. ליווי בטיחות מקצה לקצה למפעלים, לפרויקטי תשתית, לאתרי בנייה ולעסקים, ב${esc(cfg.area)}.</p>
     </div>
     <div>
       <h2>שירותים</h2>
@@ -217,7 +220,7 @@ ${cfg.hours ? `        <li>${esc(cfg.hours)}</li>` : ''}
   <a href="${L('accessibility.html')}">הצהרת הנגישות המלאה</a>
 </div>`;
 
-  const scripts = `<script src="${L('assets/main.js')}" defer></script>`;
+  const scripts = `<script src="${L('assets/main.js')}?v=${V.main}" defer></script>`;
   const body = `${header}\n<main id="main">\n${p.body(L)}\n</main>\n${footer}\n${scripts}`;
 
   if (preview && p.path === 'index.html') {
@@ -261,6 +264,8 @@ const ctaBand = (L, h = 'רוצים לדעת איפה אתם עומדים?', t =
   </div>
 </section>`;
 
+const tracksBlock = (L) => `<ul class="tracks">${tracks.map((t) => `<li class="track track--${t.id}"><span class="track__label">${icon(t.icon)}${esc(t.label)}</span><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p><ul class="ticks">${t.points.map((x) => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul><a class="btn ${t.id === 'long' ? 'btn--primary' : 'btn--ink'}" href="${L('contact.html')}">${esc(t.cta)}</a></li>`).join('')}</ul>`;
+
 const contactList = () => `<ul class="contact__list">
   <li>${icon('phone')}<span class="grow"><span class="k">טלפון</span><a class="v ltr" href="${TEL}">${esc(cfg.phone)}</a></span><button class="copy" type="button" data-copy="${esc(cfg.phone)}">העתקה</button></li>
   <li>${icon('whatsapp')}<span class="grow"><span class="k">וואטסאפ</span><a class="v" href="${WA}" target="_blank" rel="noopener">שליחת הודעה</a></span></li>
@@ -292,7 +297,7 @@ const businessCard = () => `<div class="bcard-wrap">
   <button class="bcard" type="button" aria-pressed="false" aria-label="כרטיס הביקור של ${esc(cfg.name)}. לחיצה הופכת את הכרטיס ומציגה פרטי קשר">
     <span class="bcard__inner">
       <span class="bcard__face bcard__front">
-        <svg class="bcard__logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="8" fill="#ffc61a"/><path d="M9 31a15 15 0 0 1 30 0z" fill="#14181f"/><path d="M4 31h40v3.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#14181f"/><rect x="21" y="13.5" width="6" height="17" rx="2" fill="#14181f"/><path d="M19 31V18.5M29 31V18.5" stroke="#ffc61a" stroke-width="1.6"/></svg>
+        <svg class="bcard__logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#ffc533"/><path d="M9 31a15 15 0 0 1 30 0z" fill="#0e1b2e"/><path d="M4 31h40v3.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#0e1b2e"/><rect x="21" y="13.5" width="6" height="17" rx="2" fill="#0e1b2e"/><path d="M19 31V18.5M29 31V18.5" stroke="#ffc533" stroke-width="1.6"/></svg>
         <span><span class="bcard__name">${esc(cfg.name)}</span><span class="bcard__role">${esc(cfg.tagline)}</span></span>
       </span>
       <span class="bcard__face bcard__back">
@@ -335,14 +340,14 @@ pages.push({
     <div class="hero__copy">
       <p class="badge">${icon('shield')}${esc(cfg.tagline)}</p>
       <h1><span class="hero__name">${esc(cfg.name)}</span><span class="hero__role">${esc(cfg.role)}</span></h1>
-      <p class="hero__lead">ליווי בטיחות מקצה לקצה למפעלים, לאתרי בנייה, לעסקים ולמוסדות: סקרי סיכונים, תכנית לניהול הבטיחות, הדרכות עובדים וממונה בטיחות במיקור חוץ. <strong>כדי שכל עובד יחזור הביתה בשלום.</strong></p>
+      <p class="hero__lead">ליווי בטיחות מקצה לקצה למפעלים, לפרויקטי תשתית, לאתרי בנייה ולעסקים: סקרי סיכונים, תכנית לניהול הבטיחות, הדרכות עובדים וממונה בטיחות במיקור חוץ. <strong>כדי שכל עובד יחזור הביתה בשלום.</strong></p>
       <div class="hero__actions">
         <a class="btn btn--primary" href="#contact">לתיאום שיחת ייעוץ</a>
         <a class="btn btn--ghost" href="${WA}" target="_blank" rel="noopener">${icon('whatsapp')}וואטסאפ</a>
       </div>
     </div>
     <div class="hero__stage">
-      <canvas class="hero__canvas" data-hero-canvas data-hero-src="${L('assets/hero3d.js')}" tabindex="0" role="img" aria-label="הדמיה תלת־ממדית של קסדת בטיחות צהובה מוקפת סרט אזהרה, קונוס, שלט אזהרה ומגן. אפשר לסובב בגרירה או במקשי החצים"></canvas>
+      <canvas class="hero__canvas" data-hero-canvas data-hero-src="${L('assets/hero3d.js')}?v=${V.hero}" tabindex="0" role="img" aria-label="הדמיה תלת־ממדית של קסדת בטיחות צהובה מוקפת סרט אזהרה, קונוס, שלט אזהרה ומגן. אפשר לסובב בגרירה או במקשי החצים"></canvas>
       <div class="hero__fallback" aria-hidden="true">${HELMET_ART}</div>
       <p class="hero__hint" aria-hidden="true">גררו את הקסדה כדי לסובב אותה</p>
     </div>
@@ -358,7 +363,14 @@ pages.push({
   </div>
 </section>
 
-<section class="section section--paper" id="process" aria-labelledby="process-h">
+<section class="section section--paper" id="tracks" aria-labelledby="tracks-h">
+  <div class="wrap">
+    <div class="section__head"><p class="eyebrow">מסלולי ליווי</p><h2 id="tracks-h">ליווי קצר מועד או ארוך טווח</h2><p>יש מקומות שצריכים מענה לפרויקט אחד, ויש שרוצים שגרה קבועה. בוחרים את מה שמתאים לכם, ואפשר לעבור ממסלול למסלול.</p></div>
+    ${tracksBlock(L)}
+  </div>
+</section>
+
+<section class="section" id="process" aria-labelledby="process-h">
   <div class="wrap">
     <div class="section__head"><p class="eyebrow">איך עובדים</p><h2 id="process-h">חמישה שלבים, מהסיור הראשון ועד שגרת בטיחות</h2></div>
     <ol class="steps">${steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>
@@ -442,6 +454,12 @@ pages.push({
         <p class="service__links"><a href="${L('services/' + s.id + '.html')}">לעמוד השירות המלא</a><a href="${L('contact.html')}">לתיאום שיחה בנושא</a>${s.article ? `<a href="${L('blog/' + s.article + '.html')}">למדריך המלא בבלוג</a>` : ''}</p>
       </div>
     </article>`).join('')}
+  </div>
+</section>
+<section class="section" aria-labelledby="tracks-h">
+  <div class="wrap">
+    <div class="section__head"><p class="eyebrow">מסלולי ליווי</p><h2 id="tracks-h">ליווי קצר מועד או ארוך טווח</h2><p>כל שירות אפשר לקבל כפרויקט נקודתי או כחלק מליווי שוטף.</p></div>
+    ${tracksBlock(L)}
   </div>
 </section>
 ${ctaBand(L)}`,
@@ -681,9 +699,9 @@ async function emit(outDir, preview) {
     writeFileSync(join(outDir, p.path), html);
   }
 
-  writeFileSync(join(outDir, 'assets/styles.css'), readFileSync(join(ROOT, 'src/fonts.css'), 'utf8') + readFileSync(join(ROOT, 'src/styles.css'), 'utf8'));
-  await esbuild({ entryPoints: [join(ROOT, 'src/main.js')], outfile: join(outDir, 'assets/main.js'), minify: true, target: 'es2017', logLevel: 'warning' });
-  await esbuild({ entryPoints: [join(ROOT, 'src/hero3d.js')], outfile: join(outDir, 'assets/hero3d.js'), bundle: true, minify: true, format: 'iife', target: 'es2019', logLevel: 'warning' });
+  writeFileSync(join(outDir, 'assets/styles.css'), ASSETS.css);
+  writeFileSync(join(outDir, 'assets/main.js'), ASSETS.main);
+  writeFileSync(join(outDir, 'assets/hero3d.js'), ASSETS.hero);
   if (existsSync(join(ROOT, 'src/static'))) cpSync(join(ROOT, 'src/static'), join(outDir, 'assets'), { recursive: true });
 
   writeFileSync(join(outDir, 'favicon.svg'), FAVICON);
@@ -693,7 +711,7 @@ async function emit(outDir, preview) {
   const indexable = pages.filter((p) => !p.noindex);
   writeFileSync(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.map((p) => `  <url><loc>${canonical(p.path)}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-  writeFileSync(join(outDir, 'site.webmanifest'), JSON.stringify({ name: BRAND, short_name: cfg.name, lang: 'he', dir: 'rtl', start_url: '/', display: 'browser', background_color: '#171b22', theme_color: '#171b22', icons: [{ src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }] }, null, 2));
+  writeFileSync(join(outDir, 'site.webmanifest'), JSON.stringify({ name: BRAND, short_name: cfg.name, lang: 'he', dir: 'rtl', start_url: '/', display: 'browser', background_color: '#0e1b2e', theme_color: '#0e1b2e', icons: [{ src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }] }, null, 2));
   writeFileSync(join(outDir, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(BRAND)} · בלוג בטיחות בעבודה</title><link>${SITE}/blog/</link><description>מדריכים מעשיים על בטיחות בעבודה</description><language>he</language>\n${articles.map((a) => `<item><title>${esc(a.title)}</title><link>${SITE}/blog/${a.slug}.html</link><guid>${SITE}/blog/${a.slug}.html</guid><pubDate>${new Date(a.date + 'T08:00:00Z').toUTCString()}</pubDate><description>${esc(a.description)}</description></item>`).join('\n')}\n</channel></rss>\n`);
   // קובצי הגדרות לשירותי אירוח נפוצים (Netlify, Cloudflare Pages)
   writeFileSync(join(outDir, '_headers'), `/assets/*\n  Cache-Control: public, max-age=604800\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`);
@@ -702,6 +720,17 @@ async function emit(outDir, preview) {
   const host = new URL(SITE).hostname;
   if (!host.endsWith('example.co.il')) writeFileSync(join(outDir, 'CNAME'), host + '\n');
 }
+
+// קובצי העיצוב והקוד נבנים פעם אחת, וכל דף מפנה אליהם עם מזהה גרסה.
+// כך דפדפן שמחזיק עותק ישן של קובץ לעולם לא ישלב אותו עם דף חדש.
+const bundle = async (opts) => (await esbuild({ ...opts, write: false, logLevel: 'warning' })).outputFiles[0].text;
+const ASSETS = {
+  css: readFileSync(join(ROOT, 'src/fonts.css'), 'utf8') + readFileSync(join(ROOT, 'src/styles.css'), 'utf8'),
+  main: await bundle({ entryPoints: [join(ROOT, 'src/main.js')], minify: true, target: 'es2017' }),
+  hero: await bundle({ entryPoints: [join(ROOT, 'src/hero3d.js')], bundle: true, minify: true, format: 'iife', target: 'es2019' }),
+};
+const ver = (t) => createHash('sha1').update(t).digest('hex').slice(0, 10);
+const V = { css: ver(ASSETS.css), main: ver(ASSETS.main), hero: ver(ASSETS.hero) };
 
 await emit(join(ROOT, 'dist'), false);
 await emit(join(ROOT, 'preview'), true);

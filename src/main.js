@@ -11,14 +11,43 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   function still() { return reduced.matches || root.classList.contains('a11y-still'); }
 
-  /* ההדמיה התלת־ממדית נטענת רק אחרי שהדף עצמו מוכן, כדי לא לעכב אותו */
+  /* ההדמיה התלת־ממדית נטענת אחרי שהדף עצמו מוכן, ורק במכשיר עם האצה גרפית אמיתית */
   var heroCanvas = $('[data-hero-src]');
   if (heroCanvas) {
+    var hasGpu = function () {
+      try {
+        var c = doc.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+        if (!gl) return false;
+        var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        var name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+        return !/swiftshader|llvmpipe|software|basic render/i.test(name);
+      } catch (e) { return false; }
+    };
     var loadHero = function () {
+      if (!hasGpu()) { root.classList.add('no-webgl'); return; }
       var sc = doc.createElement('script'); sc.src = heroCanvas.getAttribute('data-hero-src'); sc.async = true; doc.body.appendChild(sc);
     };
-    var whenIdle = function () { if ('requestIdleCallback' in window) requestIdleCallback(loadHero, { timeout: 2500 }); else setTimeout(loadHero, 600); };
+    var whenIdle = function () { if ('requestIdleCallback' in window) requestIdleCallback(loadHero, { timeout: 1500 }); else setTimeout(loadHero, 300); };
     if (doc.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle);
+  }
+
+  /* כניסה רכה של אלמנטים בזמן גלילה */
+  if ('IntersectionObserver' in window && !still()) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target; io.unobserve(el);
+        el.classList.add('is-in');
+        setTimeout(function () { el.classList.remove('rv', 'is-in'); el.style.transitionDelay = ''; }, 1400);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    $$('.section__head, .tag, .track, .post, .steps li, .faq details, .check__list li, .check__result, .about__text, .bcard-wrap, .contact__info, .form, .service, .cta-band__row').forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return; // מה שכבר על המסך נשאר גלוי
+      var sibs = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
+      el.style.transitionDelay = Math.min(sibs, 5) * 70 + 'ms';
+      el.classList.add('rv');
+      io.observe(el);
+    });
   }
 
   /* תפריט נייד */

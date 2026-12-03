@@ -308,19 +308,17 @@ export function initHero3D(canvas) {
     renderer.render(scene, camera);
   }
 
-  // התאמה למכשירים חלשים: אם הפריימים איטיים מורידים רזולוציה, ואם זה לא עוזר עוברים לתמונה סטטית
-  let raf = 0, lastFrame = 0, frames = 0, slowSum = 0, stage = 0;
+  // התאמה למכשירים חלשים: רק אחרי חימום, ורק אם האיטיות נמשכת, מורידים רזולוציה. האנימציה עצמה לא נעצרת.
+  let raf = 0, lastFrame = 0, frames = 0, slowSum = 0, slowWindows = 0, lowered = false;
+  const startedAt = performance.now();
   function loop(now) {
     raf = 0;
     if (!state.visible || paused()) { lastFrame = 0; return; }
-    if (lastFrame) {
-      frames += 1;
-      if (frames > 4) slowSum += now - lastFrame;
-      if (frames === 16) {
-        if (slowSum / 12 > 45) {
-          stage += 1;
-          if (stage === 1) { renderer.setPixelRatio(1); resize(); } else { state.low = true; }
-        }
+    if (lastFrame && !lowered && now - startedAt > 4000) {
+      frames += 1; slowSum += Math.min(now - lastFrame, 250);
+      if (frames === 40) {
+        slowWindows = slowSum / 40 > 50 ? slowWindows + 1 : 0;
+        if (slowWindows >= 3) { lowered = true; renderer.setPixelRatio(1); resize(); }
         frames = 0; slowSum = 0;
       }
     }

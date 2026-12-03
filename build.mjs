@@ -256,10 +256,10 @@ const ctaBand = (L, h = 'רוצים לדעת איפה אתם עומדים?', t =
 
 // תמונות אווירה (להמחשה) לצד כותרות המקטעים
 const PHOTOS = {
-  site: 'יועץ בטיחות ותיק מציג נתונים בטאבלט למהנדס ולעובד באתר תשתית',
-  plant: 'יועץ בטיחות ותיק ומנהל מפעל בוחנים ציוד בקו ייצור',
-  briefing: 'יועץ בטיחות ותיק מעביר הדרכה לקבוצת עובדים מחייכים בפתח מחסן',
-  meeting: 'יועץ בטיחות ותיק יושב עם שני מנהלים מול תוכניות, קסדה לבנה וכוסות קפה על השולחן',
+  site: 'יועץ בטיחות בקסדה לבנה ואפוד כחול משוחח עם עובד בשטח',
+  plant: 'יועץ בטיחות בקסדה לבנה ומשקפי מגן מצביע על לוח בקרה ומסביר לעובד במפעל',
+  briefing: 'יועץ בטיחות בקסדה לבנה מעביר הדרכה לעובדים מחייכים בקסדות צהובות ואפודים זוהרים',
+  meeting: 'יועץ בטיחות יושב עם שני מנהלים מול תוכניות, קסדה לבנה וכוס קפה על השולחן',
 };
 const PHOTO_TAGS = { site: ['helmet', 'סיורי בטיחות בשטח'], plant: ['survey', 'סקר סיכונים בשטח'], briefing: ['training', 'הדרכות לעובדים'], meeting: ['users', 'ליווי שוטף להנהלה'] };
 const photo = (L, name, cls = '') => `<figure class="photo${cls ? ' ' + cls : ''}">${cls ? '' : `<figcaption class="photo__tag">${icon(PHOTO_TAGS[name][0])}${PHOTO_TAGS[name][1]}</figcaption>`}<img src="${L('assets/photos/' + name + '-960.webp')}" srcset="${L('assets/photos/' + name + '-560.webp')} 560w, ${L('assets/photos/' + name + '-960.webp')} 960w" sizes="(max-width: 54rem) 92vw, 30rem" width="960" height="960" alt="${esc(PHOTOS[name])}" loading="lazy" decoding="async"></figure>`;

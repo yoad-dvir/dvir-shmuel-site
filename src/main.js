@@ -11,6 +11,16 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   function still() { return reduced.matches || root.classList.contains('a11y-still'); }
 
+  /* ההדמיה התלת־ממדית נטענת רק אחרי שהדף עצמו מוכן, כדי לא לעכב אותו */
+  var heroCanvas = $('[data-hero-src]');
+  if (heroCanvas) {
+    var loadHero = function () {
+      var sc = doc.createElement('script'); sc.src = heroCanvas.getAttribute('data-hero-src'); sc.async = true; doc.body.appendChild(sc);
+    };
+    var whenIdle = function () { if ('requestIdleCallback' in window) requestIdleCallback(loadHero, { timeout: 2500 }); else setTimeout(loadHero, 600); };
+    if (doc.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle);
+  }
+
   /* תפריט נייד */
   var toggle = $('.nav-toggle'), nav = $('#site-nav');
   if (toggle && nav) {

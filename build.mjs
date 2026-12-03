@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } fr
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as esbuild } from 'esbuild';
-import { services, sectors, steps, faq, checklist, about } from './src/content/site.mjs';
+import { createHash } from 'node:crypto';
+import { services, sectors, steps, faq, checklist, about, serviceSeo } from './src/content/site.mjs';
 import { articles } from './src/content/articles.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -12,6 +13,21 @@ const cfg = JSON.parse(readFileSync(join(ROOT, 'site.config.json'), 'utf8'));
 const SITE = cfg.siteUrl.replace(/\/+$/, '');
 const BRAND = `${cfg.name} · ייעוץ בטיחות`;
 const TODAY = new Date().toISOString().slice(0, 10);
+
+// מדיניות אבטחת תוכן: האתר טוען קוד, עיצוב וגופנים רק מעצמו
+const GA_INLINE = cfg.googleAnalyticsId ? `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${cfg.googleAnalyticsId}');` : '';
+const formOrigin = cfg.formEndpoint ? ' ' + new URL(cfg.formEndpoint).origin : '';
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self'${GA_INLINE ? ` https://www.googletagmanager.com 'sha256-${createHash('sha256').update(GA_INLINE).digest('base64')}'` : ''}`,
+  "style-src 'self'",
+  "img-src 'self' data:" + (GA_INLINE ? ' https://www.google-analytics.com https://www.googletagmanager.com' : ''),
+  "font-src 'self'",
+  `connect-src 'self'${formOrigin}${GA_INLINE ? ' https://*.google-analytics.com https://*.googletagmanager.com' : ''}`,
+  "object-src 'none'",
+  "base-uri 'self'",
+  `form-action 'self'${formOrigin}`,
+].join('; ');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const strip = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -107,6 +123,8 @@ function layout(p, preview) {
   const ogImage = `${SITE}/assets/og-image.png`;
   const title = p.title;
   const head = `<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(p.description)}">
@@ -114,6 +132,7 @@ function layout(p, preview) {
 <link rel="canonical" href="${url}">
 <meta name="theme-color" content="#171b22">
 <meta name="format-detection" content="telephone=no">
+<meta name="author" content="${esc(cfg.name)}">${p.article ? `\n<meta property="article:published_time" content="${p.article.published}">\n<meta property="article:modified_time" content="${p.article.modified}">\n<meta property="article:section" content="${esc(p.article.section)}">` : ''}
 ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(cfg.googleSiteVerification)}">\n` : ''}<meta property="og:locale" content="he_IL">
 <meta property="og:type" content="${p.ogType || 'website'}">
 <meta property="og:site_name" content="${esc(BRAND)}">
@@ -123,6 +142,7 @@ ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="$
 <meta property="og:image" content="${ogImage}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(cfg.name)}, ${esc(cfg.role)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(p.ogTitle || title)}">
 <meta name="twitter:description" content="${esc(p.description)}">
@@ -131,12 +151,11 @@ ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="$
 <link rel="apple-touch-icon" href="${L('assets/apple-touch-icon.png')}">
 <link rel="manifest" href="${L('site.webmanifest')}">
 <link rel="alternate" type="application/rss+xml" title="${esc(BRAND)} · בלוג" href="${L('feed.xml')}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&amp;family=Karantina:wght@700&amp;display=swap">
+<link rel="preload" href="${L('assets/fonts/heebo-hebrew.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${L('assets/fonts/karantina-hebrew.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${L('assets/styles.css')}">
 ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
-${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(cfg.googleAnalyticsId)}"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${esc(cfg.googleAnalyticsId)}');</script>` : ''}`;
+${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(cfg.googleAnalyticsId)}"></script>\n<script>${GA_INLINE}</script>` : ''}`;
 
   const navHtml = NAV.map(([t, label]) => `<a href="${L(t)}"${p.current === t ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   const header = `<a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
@@ -158,7 +177,7 @@ ${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/g
     </div>
     <div>
       <h2>שירותים</h2>
-      <ul>${services.slice(0, 6).map((s) => `<li><a href="${L('services.html#' + s.id)}">${esc(s.title)}</a></li>`).join('')}</ul>
+      <ul>${services.slice(0, 6).map((s) => `<li><a href="${L('services/' + s.id + '.html')}">${esc(s.title)}</a></li>`).join('')}</ul>
     </div>
     <div>
       <h2>באתר</h2>
@@ -177,7 +196,7 @@ ${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/g
         <li><a href="${TEL}"><span class="ltr">${esc(cfg.phone)}</span></a></li>
         <li><a href="mailto:${esc(cfg.email)}"><span class="ltr">${esc(cfg.email)}</span></a></li>
         <li><a href="${WA}" target="_blank" rel="noopener">וואטסאפ</a></li>
-        <li>${esc(cfg.hours)}</li>
+${cfg.hours ? `        <li>${esc(cfg.hours)}</li>` : ''}
       </ul>
     </div>
   </div>
@@ -198,14 +217,13 @@ ${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/g
   <a href="${L('accessibility.html')}">הצהרת הנגישות המלאה</a>
 </div>`;
 
-  const scripts = `<script src="${L('assets/main.js')}" defer></script>${p.hero3d ? `\n<script src="${L('assets/hero3d.js')}" defer></script>` : ''}`;
+  const scripts = `<script src="${L('assets/main.js')}" defer></script>`;
   const body = `${header}\n<main id="main">\n${p.body(L)}\n</main>\n${footer}\n${scripts}`;
 
   if (preview && p.path === 'index.html') {
     // גרסת תצוגה מקדימה: בלי שלד המסמך, השלד מתווסף בזמן הפרסום
     return `<title>${esc(BRAND)}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&amp;family=Karantina:wght@700&amp;display=swap">
 <link rel="stylesheet" href="assets/styles.css">
 <script>document.documentElement.lang='he';document.documentElement.dir='rtl';</script>
 <div lang="he" dir="rtl">
@@ -248,7 +266,7 @@ const contactList = () => `<ul class="contact__list">
   <li>${icon('whatsapp')}<span class="grow"><span class="k">וואטסאפ</span><a class="v" href="${WA}" target="_blank" rel="noopener">שליחת הודעה</a></span></li>
   <li>${icon('mail')}<span class="grow"><span class="k">דואר אלקטרוני</span><a class="v ltr" href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a></span><button class="copy" type="button" data-copy="${esc(cfg.email)}">העתקה</button></li>
   <li>${icon('pin')}<span class="grow"><span class="k">אזור שירות</span><span class="v">${esc(cfg.area)}</span></span></li>
-  <li>${icon('clock')}<span class="grow"><span class="k">שעות פעילות</span><span class="v">${esc(cfg.hours)}</span></span></li>
+${cfg.hours ? `  <li>${icon('clock')}<span class="grow"><span class="k">שעות פעילות</span><span class="v">${esc(cfg.hours)}</span></span></li>` : ''}
 </ul>`;
 
 const contactForm = (hTag = 'h3') => `<form class="form" id="contact-form" novalidate data-wa="${esc(cfg.phoneIntl)}" data-email="${esc(cfg.email)}" data-owner="${esc(cfg.name)}" data-endpoint="${esc(cfg.formEndpoint || '')}"${cfg.formEndpoint ? ` action="${esc(cfg.formEndpoint)}" method="post"` : ''}>
@@ -298,7 +316,7 @@ const businessLd = {
   areaServed: { '@type': 'Country', name: 'ישראל' }, address: { '@type': 'PostalAddress', addressCountry: 'IL' },
   founder: { '@id': `${SITE}/#person` }, knowsLanguage: ['he'],
   ...(sameAs.length ? { sameAs } : {}),
-  hasOfferCatalog: { '@type': 'OfferCatalog', name: 'שירותי ייעוץ בטיחות', itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.short, url: `${SITE}/services.html#${s.id}` } })) },
+  hasOfferCatalog: { '@type': 'OfferCatalog', name: 'שירותי ייעוץ בטיחות', itemListElement: services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.short, url: `${SITE}/services/${s.id}.html` } })) },
 };
 const websiteLd = { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: BRAND, inLanguage: 'he-IL', publisher: { '@id': `${SITE}/#business` } };
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })) };
@@ -315,7 +333,7 @@ pages.push({
   body: (L) => `<section class="hero on-dark" data-hero>
   <div class="wrap hero__grid">
     <div class="hero__copy">
-      <p class="badge">${icon('star')}${esc(cfg.tagline)}</p>
+      <p class="badge">${icon('shield')}${esc(cfg.tagline)}</p>
       <h1><span class="hero__name">${esc(cfg.name)}</span><span class="hero__role">${esc(cfg.role)}</span></h1>
       <p class="hero__lead">ליווי בטיחות מקצה לקצה למפעלים, לאתרי בנייה, לעסקים ולמוסדות: סקרי סיכונים, תכנית לניהול הבטיחות, הדרכות עובדים וממונה בטיחות במיקור חוץ. <strong>כדי שכל עובד יחזור הביתה בשלום.</strong></p>
       <div class="hero__actions">
@@ -324,7 +342,7 @@ pages.push({
       </div>
     </div>
     <div class="hero__stage">
-      <canvas class="hero__canvas" data-hero-canvas tabindex="0" role="img" aria-label="הדמיה תלת־ממדית של קסדת בטיחות צהובה מוקפת סרט אזהרה, קונוס, שלט אזהרה ומגן. אפשר לסובב בגרירה או במקשי החצים"></canvas>
+      <canvas class="hero__canvas" data-hero-canvas data-hero-src="${L('assets/hero3d.js')}" tabindex="0" role="img" aria-label="הדמיה תלת־ממדית של קסדת בטיחות צהובה מוקפת סרט אזהרה, קונוס, שלט אזהרה ומגן. אפשר לסובב בגרירה או במקשי החצים"></canvas>
       <div class="hero__fallback" aria-hidden="true">${HELMET_ART}</div>
       <p class="hero__hint" aria-hidden="true">גררו את הקסדה כדי לסובב אותה</p>
     </div>
@@ -335,8 +353,8 @@ pages.push({
 
 <section class="section" id="services" aria-labelledby="services-h">
   <div class="wrap">
-    <div class="section__head"><p class="eyebrow">השירותים</p><h2 id="services-h">כל מה שמקום עבודה צריך כדי לעבוד בטוח ולעמוד בחוק</h2><p>מהסיור הראשון בשטח ועד תיק בטיחות מסודר שמוכן לביקורת של מפקח עבודה.</p></div>
-    <ul class="tags">${services.map((s) => `<li class="tag"><a class="tag__body" href="${L('services.html#' + s.id)}">${icon(s.icon, 'tag__icon')}<h3>${esc(s.title)}</h3><p>${esc(s.short)}</p><span class="tag__more">לפרטים ${icon('arrow')}</span></a></li>`).join('')}</ul>
+    <div class="section__head"><p class="eyebrow">שירותי בטיחות בעבודה</p><h2 id="services-h">שירותי בטיחות שמותאמים למקום העבודה שלכם</h2><p>מהסיור הראשון בשטח ועד תיק בטיחות מסודר שמוכן לביקורת של מפקח עבודה.</p></div>
+    <ul class="tags">${services.map((s) => `<li class="tag"><a class="tag__body" href="${L('services/' + s.id + '.html')}">${icon(s.icon, 'tag__icon')}<h3>${esc(s.title)}</h3><p>${esc(s.short)}</p><span class="tag__more">לפרטים ${icon('arrow')}</span></a></li>`).join('')}</ul>
   </div>
 </section>
 
@@ -397,7 +415,7 @@ pages.push({
 <section class="section section--dark on-dark" id="contact" aria-labelledby="contact-h">
   <div class="wrap contact">
     <div class="contact__info">
-      <div class="section__head" style="margin-bottom:0"><p class="eyebrow">צור קשר</p><h2 id="contact-h">מדברים עם ${esc(cfg.name)}</h2><p>ספרו בקצרה על מקום העבודה ונחזור אליכם לתיאום שיחת היכרות.</p></div>
+      <div class="section__head section__head--flush"><p class="eyebrow">צור קשר</p><h2 id="contact-h">מדברים עם ${esc(cfg.name)}</h2><p>ספרו בקצרה על מקום העבודה ונחזור אליכם לתיאום שיחת היכרות.</p></div>
       ${contactList()}
     </div>
     ${contactForm()}
@@ -417,16 +435,63 @@ pages.push({
     ${services.map((s) => `<article class="service" id="${s.id}">
       ${icon(s.icon, 'service__icon')}
       <div class="service__body">
-        <h2>${esc(s.title)}</h2>
+        <h2><a href="${L('services/' + s.id + '.html')}">${esc(s.title)}</a></h2>
         ${s.long.map((x) => `<p>${x}</p>`).join('')}
         <h3>מה מקבלים</h3>
         <ul class="ticks">${s.gets.map((g) => `<li>${icon('check')}<span>${esc(g)}</span></li>`).join('')}</ul>
-        <p class="service__links"><a href="${L('contact.html')}">לתיאום שיחה בנושא</a>${s.article ? `<a href="${L('blog/' + s.article + '.html')}">למדריך המלא בבלוג</a>` : ''}</p>
+        <p class="service__links"><a href="${L('services/' + s.id + '.html')}">לעמוד השירות המלא</a><a href="${L('contact.html')}">לתיאום שיחה בנושא</a>${s.article ? `<a href="${L('blog/' + s.article + '.html')}">למדריך המלא בבלוג</a>` : ''}</p>
       </div>
     </article>`).join('')}
   </div>
 </section>
 ${ctaBand(L)}`,
+});
+
+// שירותים: עמוד נפרד לכל שירות
+services.forEach((s, idx) => {
+  const seo = serviceSeo[s.id];
+  const path = `services/${s.id}.html`;
+  const art = s.article ? articles.find((a) => a.slug === s.article) : null;
+  const others = [1, 2, 3].map((k) => services[(idx + k) % services.length]);
+  const trail = [['index.html', 'ראשי'], ['services.html', 'שירותים'], [path, s.title]];
+  pages.push({
+    path, current: 'services.html',
+    title: `${seo.seoTitle} | ${cfg.name}`,
+    ogTitle: seo.h1,
+    description: seo.seoDesc,
+    jsonld: [crumbsLd(trail), {
+      '@context': 'https://schema.org', '@type': 'Service', name: seo.h1, serviceType: s.title, description: seo.seoDesc, url: canonical(path),
+      areaServed: { '@type': 'Country', name: 'ישראל' },
+      provider: { '@type': 'ProfessionalService', '@id': `${SITE}/#business`, name: BRAND, url: `${SITE}/`, telephone: `+${cfg.phoneIntl}` },
+    }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: seo.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
+    body: (L) => `${pageHead(L, [['', 'ראשי'], ['services.html', 'שירותים'], [path, s.title]], esc(seo.h1), esc(s.short))}
+<section class="section section--paper">
+  <div class="wrap article">
+    <div class="prose">
+      ${s.long.map((x) => `<p>${x}</p>`).join('')}
+      <h2>מה מקבלים</h2>
+      <ul class="ticks">${s.gets.map((g) => `<li>${icon('check')}<span>${esc(g)}</span></li>`).join('')}</ul>
+      <h2>למי זה מתאים</h2>
+      <p>${esc(seo.who)}</p>
+      <h2>איך זה עובד</h2>
+      <ol>${steps.map((st) => `<li><strong>${esc(st.title)}.</strong> ${esc(st.text)}</li>`).join('')}</ol>
+      <h2>שאלות נפוצות</h2>
+      <div class="faq">${seo.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div class="faq__a"><p>${esc(a)}</p></div></details>`).join('')}</div>
+      ${art ? `<p class="service__links"><a href="${L('blog/' + art.slug + '.html')}">למדריך המלא בבלוג: ${esc(art.title)}</a></p>` : ''}
+    </div>
+    <aside class="aside" aria-label="יצירת קשר">
+      <div class="aside__card on-dark"><h2>רוצים לשמוע עוד?</h2><p>שיחת היכרות קצרה עם ${esc(cfg.name)}, בלי התחייבות.</p><a class="btn btn--primary" href="${L('contact.html')}">לתיאום שיחת ייעוץ</a><a class="btn btn--ghost" href="${TEL}">${icon('phone')}<span class="ltr">${esc(cfg.phone)}</span></a><a class="btn btn--ghost" href="${WA}" target="_blank" rel="noopener">${icon('whatsapp')}וואטסאפ</a></div>
+    </aside>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="section__head"><p class="eyebrow">שירותים נוספים</p><h2>עוד שירותי בטיחות</h2></div>
+    <ul class="tags">${others.map((o) => `<li class="tag"><a class="tag__body" href="${L('services/' + o.id + '.html')}">${icon(o.icon, 'tag__icon')}<h3>${esc(o.title)}</h3><p>${esc(o.short)}</p><span class="tag__more">לפרטים ${icon('arrow')}</span></a></li>`).join('')}</ul>
+  </div>
+</section>
+${ctaBand(L)}`,
+  });
 });
 
 // אודות
@@ -488,7 +553,7 @@ articles.forEach((a, idx) => {
   const related = [1, 2, 3].map((k) => articles[(idx + k) % articles.length]);
   const path = `blog/${a.slug}.html`;
   pages.push({
-    path, current: 'blog/', ogType: 'article',
+    path, current: 'blog/', ogType: 'article', article: { published: a.date, modified: a.updated || a.date, section: a.category },
     title: `${a.seoTitle || a.title} | ${cfg.name}`,
     ogTitle: a.title,
     description: a.description,
@@ -586,7 +651,7 @@ pages.push({
   <h2>למה המידע משמש</h2>
   <p>הפרטים משמשים לחזרה אליכם, למתן הצעת מחיר ולמתן השירות. המידע אינו נמכר ואינו מועבר לצדדים שלישיים, למעט ספקי שירות שמשמשים לתפעול הפנייה עצמה, כמו שירות הדואר האלקטרוני או וואטסאפ.</p>
   <h2>עוגיות וכלים חיצוניים</h2>
-  <p>האתר שומר בדפדפן שלכם את העדפות הנגישות שבחרתם, כדי שלא תצטרכו להגדיר אותן מחדש. הגופנים באתר נטענים משירות Google Fonts.${cfg.googleAnalyticsId ? ' האתר משתמש ב-Google Analytics למדידת שימוש באופן מצטבר.' : ''}</p>
+  <p>האתר שומר בדפדפן שלכם את העדפות הנגישות שבחרתם, כדי שלא תצטרכו להגדיר אותן מחדש. הגופנים מאוחסנים באתר עצמו, והאתר אינו טוען תוכן מאתרים אחרים.${cfg.googleAnalyticsId ? ' האתר משתמש ב-Google Analytics למדידת שימוש באופן מצטבר.' : ''}</p>
   <h2>הזכויות שלכם</h2>
   <p>בהתאם לחוק הגנת הפרטיות, התשמ"א-1981, אתם רשאים לבקש לעיין במידע שנשמר עליכם, לתקן אותו או למחוק אותו. לפניות: <a class="ltr" href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</p>
   <p>מדיניות זו עודכנה לאחרונה בתאריך <time datetime="${TODAY}">${heDate(TODAY)}</time>.</p>
@@ -599,7 +664,7 @@ pages.push({
   title: `הדף לא נמצא | ${cfg.name}`,
   description: 'הדף שחיפשתם לא נמצא.',
   body: (L) => `${pageHead(L, [['', 'ראשי'], ['404.html', 'הדף לא נמצא']], 'הדף הזה לא נמצא', 'ייתכן שהכתובת השתנתה או שהוקלדה עם שגיאה.')}
-<section class="section"><div class="wrap"><div class="section__foot" style="margin-top:0"><a class="btn btn--ink" href="${L('')}">חזרה לדף הבית</a><a class="btn btn--line" href="${L('blog/')}">לבלוג</a><a class="btn btn--line" href="${L('contact.html')}">צור קשר</a></div></div></section>`,
+<section class="section"><div class="wrap"><div class="section__foot section__foot--flush"><a class="btn btn--ink" href="${L('')}">חזרה לדף הבית</a><a class="btn btn--line" href="${L('blog/')}">לבלוג</a><a class="btn btn--line" href="${L('contact.html')}">צור קשר</a></div></div></section>`,
 });
 
 /* ---------- כתיבה לדיסק ---------- */
@@ -607,6 +672,7 @@ async function emit(outDir, preview) {
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(join(outDir, 'assets'), { recursive: true });
   mkdirSync(join(outDir, 'blog'), { recursive: true });
+  mkdirSync(join(outDir, 'services'), { recursive: true });
 
   for (const p of pages) {
     let html = layout(p, preview);
@@ -615,7 +681,7 @@ async function emit(outDir, preview) {
     writeFileSync(join(outDir, p.path), html);
   }
 
-  writeFileSync(join(outDir, 'assets/styles.css'), readFileSync(join(ROOT, 'src/styles.css'), 'utf8'));
+  writeFileSync(join(outDir, 'assets/styles.css'), readFileSync(join(ROOT, 'src/fonts.css'), 'utf8') + readFileSync(join(ROOT, 'src/styles.css'), 'utf8'));
   await esbuild({ entryPoints: [join(ROOT, 'src/main.js')], outfile: join(outDir, 'assets/main.js'), minify: true, target: 'es2017', logLevel: 'warning' });
   await esbuild({ entryPoints: [join(ROOT, 'src/hero3d.js')], outfile: join(outDir, 'assets/hero3d.js'), bundle: true, minify: true, format: 'iife', target: 'es2019', logLevel: 'warning' });
   if (existsSync(join(ROOT, 'src/static'))) cpSync(join(ROOT, 'src/static'), join(outDir, 'assets'), { recursive: true });

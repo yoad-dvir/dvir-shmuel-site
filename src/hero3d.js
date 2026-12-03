@@ -152,6 +152,12 @@ export function initHero3D(canvas) {
     return null;
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // מעבד גרפי תוכנתי (בלי האצת חומרה) מקבל תמונה סטטית במקום אנימציה רציפה
+  let softwareGpu = false;
+  try {
+    const gl = renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    softwareGpu = /swiftshader|llvmpipe|software|basic render/i.test(dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '');
+  } catch (e) {}
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 0.95;
 
@@ -216,7 +222,8 @@ export function initHero3D(canvas) {
   scene.add(shadow);
 
   // מצב
-  const state = { px: 0, py: 0, dragging: false, lastX: 0, lastY: 0, velY: 0, velX: 0, spinY: 0, spinX: 0, visible: true, still: false, scroll: 0 };
+  const state = { px: 0, py: 0, dragging: false, lastX: 0, lastY: 0, velY: 0, velX: 0, spinY: 0, spinX: 0, visible: true, still: false, low: false, scroll: 0 };
+  const paused = () => state.still || state.low;
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -226,7 +233,7 @@ export function initHero3D(canvas) {
     // במסך צר מרחיקים מעט את המצלמה כדי שהכול ייכנס
     camera.position.z = camera.aspect < 1 ? 7.9 / Math.max(camera.aspect, 0.62) * 0.9 : 7.9;
     camera.updateProjectionMatrix();
-    if (state.still) renderFrame(performance.now());
+    if (paused()) renderFrame(performance.now());
   }
 
   const hero = canvas.closest('[data-hero]') || canvas;
@@ -248,7 +255,7 @@ export function initHero3D(canvas) {
     state.velY = dx * 0.012; state.velX = dy * 0.008;
     state.spinY += state.velY; state.spinX += state.velX;
     state.spinX = Math.max(-0.7, Math.min(0.7, state.spinX));
-    if (state.still) renderFrame(performance.now());
+    if (paused()) renderFrame(performance.now());
   });
   const endDrag = () => { state.dragging = false; canvas.classList.remove('is-dragging'); };
   canvas.addEventListener('pointerup', endDrag);
@@ -256,7 +263,7 @@ export function initHero3D(canvas) {
   canvas.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') { state.spinY -= 0.25; e.preventDefault(); }
     if (e.key === 'ArrowRight') { state.spinY += 0.25; e.preventDefault(); }
-    if (state.still) renderFrame(performance.now());
+    if (paused()) renderFrame(performance.now());
   });
 
   window.addEventListener('scroll', () => {
@@ -268,7 +275,7 @@ export function initHero3D(canvas) {
 
   function renderFrame(now) {
     const dt = Math.min((now - t0) / 1000, 0.05); t0 = now;
-    if (!state.still) elapsed += dt;
+    if (!paused()) elapsed += dt;
     const t = elapsed;
 
     // הקלה לעבר מיקום העכבר
@@ -283,7 +290,7 @@ export function initHero3D(canvas) {
       state.spinY += state.velY; state.velY *= 0.94;
       state.spinX += state.velX; state.velX *= 0.9;
       state.spinX *= 0.97;
-      if (!state.still) state.spinY += dt * 0.28;
+      if (!paused()) state.spinY += dt * 0.28;
     }
     helmetSpin.rotation.y = state.spinY;
     helmetSpin.rotation.x = state.spinX;
@@ -301,14 +308,27 @@ export function initHero3D(canvas) {
     renderer.render(scene, camera);
   }
 
-  let raf = 0;
+  // התאמה למכשירים חלשים: אם הפריימים איטיים מורידים רזולוציה, ואם זה לא עוזר עוברים לתמונה סטטית
+  let raf = 0, lastFrame = 0, frames = 0, slowSum = 0, stage = 0;
   function loop(now) {
     raf = 0;
-    if (!state.visible || state.still) return;
+    if (!state.visible || paused()) { lastFrame = 0; return; }
+    if (lastFrame) {
+      frames += 1;
+      if (frames > 4) slowSum += now - lastFrame;
+      if (frames === 16) {
+        if (slowSum / 12 > 45) {
+          stage += 1;
+          if (stage === 1) { renderer.setPixelRatio(1); resize(); } else { state.low = true; }
+        }
+        frames = 0; slowSum = 0;
+      }
+    }
+    lastFrame = now;
     renderFrame(now);
     raf = requestAnimationFrame(loop);
   }
-  function start() { if (!raf && state.visible && !state.still) { t0 = performance.now(); raf = requestAnimationFrame(loop); } }
+  function start() { if (!raf && state.visible && !paused()) { t0 = performance.now(); raf = requestAnimationFrame(loop); } }
 
   new IntersectionObserver((entries) => {
     state.visible = entries[0].isIntersecting;
@@ -322,6 +342,7 @@ export function initHero3D(canvas) {
     if (v) renderFrame(performance.now()); else start();
   }
 
+  state.low = softwareGpu;
   resize();
   renderFrame(performance.now());
   canvas.classList.add('is-ready');

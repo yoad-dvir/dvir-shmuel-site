@@ -103,8 +103,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn--ink:hover { background: var(--asphalt-2); }
 .btn--line { border-color: var(--ink); color: var(--ink); background: transparent; }
 .btn--line:hover { background: var(--ink); color: var(--white); }
-.btn--wa { background: #128c4a; color: #fff; box-shadow: 0 4px 0 #0c6635; }
-.btn--wa:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #0c6635; }
+.btn--wa { background: #0e7a3f; color: #fff; box-shadow: 0 4px 0 #095a2d; }
+.btn--wa:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #095a2d; }
 .btn--small { min-height: 2.5rem; padding: 0.35rem 0.9rem; font-size: var(--step--1); }
 
 /* ---------- כותרת עליונה ---------- */
@@ -421,7 +421,7 @@ a.tag__body:hover .tag__more { text-decoration: underline; }
 /* ---------- כפתורים צפים ---------- */
 .fab { position: fixed; z-index: 40; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); width: 3.5rem; height: 3.5rem; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 16px rgb(0 0 0 / 0.3); text-decoration: none; }
 .fab svg { width: 1.9rem; height: 1.9rem; }
-.fab--wa { left: calc(1rem + env(safe-area-inset-left, 0px)); background: #128c4a; color: #fff; }
+.fab--wa { left: calc(1rem + env(safe-area-inset-left, 0px)); background: #0e7a3f; color: #fff; }
 .fab--a11y { right: calc(1rem + env(safe-area-inset-right, 0px)); background: var(--sign-blue); color: #fff; }
 .fab:hover { transform: scale(1.06); }
 .a11y-panel { position: fixed; z-index: 45; right: calc(1rem + env(safe-area-inset-right, 0px)); bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); width: min(19rem, calc(100vw - 2rem)); background: var(--white); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius); padding: 1rem; display: grid; gap: 0.5rem; box-shadow: 0 14px 30px rgb(0 0 0 / 0.3); }

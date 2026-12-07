@@ -8,7 +8,18 @@ import { createHash } from 'node:crypto';
 import { services, sectors, steps, faq, checklist, about, serviceSeo, tracks } from './src/content/site.mjs';
 import { articles as baseArticles } from './src/content/articles.mjs';
 import { moreArticles } from './src/content/articles2.mjs';
+import { sectorPages } from './src/content/sectors.mjs';
 const articles = [...baseArticles, ...moreArticles];
+// נושאי הבלוג, מרוכזים לשש קבוצות כדי שהסינון יהיה שימושי
+const CATEGORY = {
+  'חובות מעסיק': ['safety-officer-requirement', 'safety-management-plan', 'safety-committee', 'employee-safety-training', 'first-aid-at-work', 'contractor-workers-safety', 'young-workers'],
+  'ניהול סיכונים': ['risk-assessment-guide', 'work-accident-what-to-do'],
+  'עבודות מסוכנות': ['work-at-height', 'ladder-safety', 'confined-space', 'electrical-safety'],
+  'ציוד ומתקנים': ['periodic-inspections', 'forklift-safety', 'personal-protective-equipment'],
+  'בריאות וסביבת עבודה': ['noise-at-work', 'heat-stress-at-work', 'monitoring-and-medical-exams', 'safety-data-sheets'],
+  'אכיפה ואחריות': ['labor-inspector-visit', 'manager-liability'],
+};
+for (const a of articles) { const hit = Object.entries(CATEGORY).find(([, slugs]) => slugs.includes(a.slug)); if (hit) a.category = hit[0]; }
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const cfg = JSON.parse(readFileSync(join(ROOT, 'site.config.json'), 'utf8'));
@@ -173,6 +184,10 @@ ${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/g
       <ul>${services.slice(0, 6).map((s) => `<li><a href="${L('services/' + s.id + '.html')}">${esc(s.title)}</a></li>`).join('')}</ul>
     </div>
     <div>
+      <h2>תחומים</h2>
+      <ul>${sectorPages.map((s) => `<li><a href="${L('sectors/' + s.id + '.html')}">${esc(s.name)}</a></li>`).join('')}</ul>
+    </div>
+    <div>
       <h2>באתר</h2>
       <ul>
         <li><a href="${L('about.html')}">אודות ${esc(cfg.name)}</a></li>
@@ -235,7 +250,7 @@ const crumbsLd = (items) => ({
 });
 const pageHead = (L, items, h1, lead, extra = '') => `<div class="page-head on-dark"><div class="wrap page-head__in">${crumbs(L, items)}<h1>${h1}</h1>${lead ? `<p>${lead}</p>` : ''}${extra}</div></div><div class="tape" aria-hidden="true"></div>`;
 
-const postCard = (L, a, i, tag = 'h3') => `<li class="post">
+const postCard = (L, a, i, tag = 'h3') => `<li class="post" data-cat="${esc(a.category)}">
   <a class="post__cover" href="${L('blog/' + a.slug + '.html')}" tabindex="-1" aria-hidden="true">${cover(L, a.icon)}</a>
   <div class="post__body">
     <div class="post__meta"><span class="chip">${esc(a.category)}</span><span>${a.readMin} דקות קריאה</span></div>
@@ -360,7 +375,7 @@ pages.push({
   </div>
 </section>
 <div class="tape" aria-hidden="true"></div>
-<div class="sectors on-dark"><div class="wrap"><ul aria-label="תחומי פעילות">${sectors.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div></div>
+<div class="sectors on-dark"><div class="wrap"><ul aria-label="תחומי פעילות">${sectorPages.map((s) => `<li><a href="${L('sectors/' + s.id + '.html')}">${esc(s.name)}</a></li>`).join('')}</ul></div></div>
 
 <section class="section" id="services" aria-labelledby="services-h">
   <div class="wrap">
@@ -462,7 +477,13 @@ pages.push({
     </article>`).join('')}
   </div>
 </section>
-<section class="section" aria-labelledby="tracks-h">
+<section class="section" aria-labelledby="sectors-h">
+  <div class="wrap">
+    <div class="section__head"><p class="eyebrow">תחומי פעילות</p><h2 id="sectors-h">ליווי שמותאם לתחום שלכם</h2><p>לכל תחום סיכונים ודרישות חוק משלו. בחרו את התחום שלכם כדי לראות מה חל עליכם.</p></div>
+    <ul class="tags">${sectorPages.map((o) => `<li class="tag"><a class="tag__body" href="${L('sectors/' + o.id + '.html')}">${icon(o.icon, 'tag__icon')}<h3>${esc(o.name)}</h3><p>${esc(o.lead.split('. ')[0])}.</p><span class="tag__more">לעמוד התחום ${icon('arrow')}</span></a></li>`).join('')}</ul>
+  </div>
+</section>
+<section class="section section--paper" aria-labelledby="tracks-h">
   <div class="wrap">
     <div class="section__head"><p class="eyebrow">מסלולי ליווי</p><h2 id="tracks-h">ליווי <span class="hl">קצר מועד</span> או <span class="hl">ארוך טווח</span></h2><p>כל שירות אפשר לקבל כפרויקט נקודתי או כחלק מליווי שוטף.</p></div>
     ${tracksBlock(L)}
@@ -521,6 +542,60 @@ ${ctaBand(L)}`,
   });
 });
 
+// תחומי פעילות: עמוד לכל תחום
+sectorPages.forEach((sec, idx) => {
+  const path = `sectors/${sec.id}.html`;
+  const svc = sec.services.map((id) => services.find((s) => s.id === id)).filter(Boolean);
+  const arts = sec.articles.map((slug) => articles.find((a) => a.slug === slug)).filter(Boolean);
+  const artOf = (slug) => articles.find((a) => a.slug === slug);
+  const trail = [['index.html', 'ראשי'], ['services.html', 'שירותים'], [path, sec.name]];
+  pages.push({
+    path, current: 'services.html',
+    title: `${sec.seoTitle} | ${cfg.name}`,
+    ogTitle: sec.h1,
+    description: sec.seoDesc,
+    jsonld: [crumbsLd(trail), {
+      '@context': 'https://schema.org', '@type': 'Service', name: sec.h1, serviceType: 'ייעוץ בטיחות בעבודה', description: sec.seoDesc, url: canonical(path),
+      areaServed: { '@type': 'Country', name: 'ישראל' }, audience: { '@type': 'BusinessAudience', name: sec.name },
+      provider: { '@type': 'ProfessionalService', '@id': `${SITE}/#business`, name: BRAND, url: `${SITE}/`, telephone: `+${cfg.phoneIntl}` },
+    }, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: sec.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }],
+    body: (L) => `${pageHead(L, [['', 'ראשי'], ['services.html', 'שירותים'], [path, sec.name]], esc(sec.h1), esc(sec.lead))}
+<section class="section section--paper">
+  <div class="wrap article">
+    <div class="prose">
+      ${sec.photo ? photo(L, sec.photo, 'photo--wide') : ''}
+      <h2>הסיכונים האופייניים</h2>
+      <ul class="ticks ticks--risk">${sec.risks.map((x) => `<li>${icon('alert')}<span>${esc(x)}</span></li>`).join('')}</ul>
+      <h2>מה החוק דורש</h2>
+      <ul class="duties">${sec.duties.map(([text, slug]) => `<li><span>${esc(text)}</span>${artOf(slug) ? `<a href="${L('blog/' + slug + '.html')}">למדריך המלא ${icon('arrow')}</a>` : ''}</li>`).join('')}</ul>
+      <h2>איך הליווי נראה</h2>
+      <p>אפשר לבחור בליווי קצר מועד, לפרויקט או לצורך מוגדר, או בליווי ארוך טווח עם ביקורים קבועים לאורך השנה. בשני המקרים מתחילים בסיור במקום ובמיפוי של מה שקיים מול מה שנדרש.</p>
+      <ol>${steps.map((st) => `<li><strong>${esc(st.title)}.</strong> ${esc(st.text)}</li>`).join('')}</ol>
+      <h2>שאלות נפוצות</h2>
+      <div class="faq">${sec.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div class="faq__a"><p>${esc(a)}</p></div></details>`).join('')}</div>
+    </div>
+    <aside class="aside" aria-label="יצירת קשר">
+      <div class="aside__card on-dark"><h2>רוצים לשמוע עוד?</h2><p>שיחת היכרות קצרה עם ${esc(cfg.name)}, בלי התחייבות.</p><a class="btn btn--primary" href="${L('contact.html')}">לתיאום שיחת ייעוץ</a><a class="btn btn--ghost" href="${TEL}">${icon('phone')}<span class="ltr">${esc(cfg.phone)}</span></a><a class="btn btn--ghost" href="${WA}" target="_blank" rel="noopener">${icon('whatsapp')}וואטסאפ</a></div>
+      <nav class="aside__toc" aria-label="תחומים נוספים"><h2>תחומים נוספים</h2><ol>${sectorPages.filter((o) => o.id !== sec.id).map((o) => `<li><a href="${L('sectors/' + o.id + '.html')}">${esc(o.name)}</a></li>`).join('')}</ol></nav>
+    </aside>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="section__head"><p class="eyebrow">שירותים מתאימים</p><h2>השירותים שהכי רלוונטיים לתחום</h2></div>
+    <ul class="tags">${svc.map((o) => `<li class="tag"><a class="tag__body" href="${L('services/' + o.id + '.html')}">${icon(o.icon, 'tag__icon')}<h3>${esc(o.title)}</h3><p>${esc(o.short)}</p><span class="tag__more">לפרטים ${icon('arrow')}</span></a></li>`).join('')}</ul>
+  </div>
+</section>
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="section__head"><p class="eyebrow">מהבלוג</p><h2>מדריכים שכדאי לקרוא</h2></div>
+    <ul class="posts">${arts.map((a, i) => postCard(L, a, i)).join('')}</ul>
+  </div>
+</section>
+${ctaBand(L)}`,
+  });
+});
+
 // אודות
 pages.push({
   path: 'about.html', current: 'about.html',
@@ -566,7 +641,13 @@ pages.push({
   body: (L) => `${pageHead(L, [['', 'ראשי'], ['blog/', 'בלוג']], 'בלוג בטיחות בעבודה', 'מדריכים מעשיים למעסיקים, למנהלים ולאחראי בטיחות: מה החוק דורש, מה עושים בפועל, ומאיפה מתחילים.')}
 <section class="section">
   <div class="wrap">
-    <ul class="posts">${articles.map((a, i) => postCard(L, a, i, 'h2')).join('')}</ul>
+    <div class="blogbar" data-blog-filter>
+      <div class="blogbar__search"><label class="sr-only" for="blog-q">חיפוש במאמרים</label>${icon('search')}<input id="blog-q" type="search" placeholder="חיפוש במאמרים, למשל: מלגזה, רעש, הדרכה" autocomplete="off"></div>
+      <div class="blogbar__cats" role="group" aria-label="סינון לפי נושא"><button type="button" class="pill is-on" data-cat="" aria-pressed="true">הכול</button>${[...new Set(articles.map((a) => a.category))].map((c) => `<button type="button" class="pill" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div>
+    </div>
+    <p class="blogbar__count" data-blog-count aria-live="polite"></p>
+    <ul class="posts" data-blog-list>${articles.map((a, i) => postCard(L, a, i, 'h2')).join('')}</ul>
+    <p class="blogbar__empty" data-blog-empty hidden>לא נמצאו מאמרים שמתאימים לחיפוש. נסו מילה אחרת או בחרו "הכול".</p>
   </div>
 </section>
 ${ctaBand(L, 'יש שאלה שלא מצאתם עליה תשובה?', 'שלחו אותה. אם היא מעניינת עוד מעסיקים, היא תהפוך למאמר הבא.')}`,
@@ -598,6 +679,7 @@ articles.forEach((a, idx) => {
       ${cover(L, a.icon, 'article__cover')}
       <div class="tldr"><h2>בקצרה</h2><ul>${a.tldr.map((x) => `<li>${x}</li>`).join('')}</ul></div>
       ${bodyHtml}
+      <div class="share"><span>מצאתם את המאמר שימושי?</span><a class="btn btn--wa btn--small" href="https://wa.me/?text=${encodeURIComponent(a.title + ' ' + canonical(path))}" target="_blank" rel="noopener">${icon('whatsapp')}שיתוף בוואטסאפ</a><button class="btn btn--line btn--small" type="button" data-copy="${canonical(path)}">העתקת קישור</button></div>
       <p class="disclaimer">המאמר נועד לתת מידע כללי בלבד ואינו מהווה ייעוץ בטיחות או ייעוץ משפטי. החקיקה מתעדכנת מעת לעת, ולכן לפני קבלת החלטות יש לבדוק את הנוסח המעודכן של החוק והתקנות ולהתייעץ עם איש מקצוע שמכיר את מקום העבודה.</p>
     </article>
     <aside class="aside" aria-label="מידע נוסף">
@@ -701,6 +783,7 @@ async function emit(outDir, preview) {
   mkdirSync(join(outDir, 'assets'), { recursive: true });
   mkdirSync(join(outDir, 'blog'), { recursive: true });
   mkdirSync(join(outDir, 'services'), { recursive: true });
+  mkdirSync(join(outDir, 'sectors'), { recursive: true });
 
   for (const p of pages) {
     let html = layout(p, preview);

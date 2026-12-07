@@ -450,7 +450,7 @@ a.tag__body:hover .tag__more svg { transform: translateX(-4px); }
 
 /* ---------- כותרת תחתונה ---------- */
 .site-footer { background: var(--navy); color: var(--on-navy-2); font-size: 1.02rem; border-radius: var(--curve) var(--curve) 0 0; }
-.site-footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.1fr; gap: 2rem; padding-block: 3.5rem 2rem; }
+.site-footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1.1fr; gap: 2rem; padding-block: 3.5rem 2rem; }
 .site-footer h2 { font-size: 1rem; color: var(--sun); font-weight: 600; margin-bottom: 0.8rem; }
 .site-footer ul { list-style: none; display: grid; gap: 0.5rem; }
 .site-footer a { color: var(--on-navy); text-decoration: none; transition: color 0.2s ease; }
@@ -595,3 +595,30 @@ html.a11y-still .float, html.a11y-still .hero::before, html.a11y-still .hero::af
 .portrait img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 0.3rem solid var(--surface); display: block; }
 .byline { display: inline-flex; align-items: center; gap: 0.55rem; }
 .avatar { width: 2.4rem; height: 2.4rem; border-radius: 50%; object-fit: cover; border: 2px solid var(--sun); flex: none; }
+
+/* תחומי פעילות: תוויות לחיצות ורשימות בעמוד התחום */
+.sectors li { padding: 0; }
+.sectors a { display: block; padding: 0.25rem 0.95rem; color: inherit; text-decoration: none; border-radius: 999px; transition: background-color 0.2s ease, color 0.2s ease; }
+.sectors a:hover { background: var(--sun); color: var(--ink); }
+.ticks--risk svg { color: #a35a00; background: var(--sun-soft); }
+.duties { list-style: none; padding: 0 !important; display: grid; gap: 0.7rem; }
+.duties li { display: grid; gap: 0.35rem; background: var(--bg); border-radius: var(--r-s); padding: 1rem 1.2rem; border-inline-start: 4px solid var(--sun); }
+.duties a { font-family: var(--font-display); font-weight: 600; font-size: 0.98rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+.duties a:hover { text-decoration: underline; }
+.duties a svg { width: 1.05em; height: 1.05em; }
+
+/* בלוג: חיפוש, סינון ושיתוף */
+.blogbar { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.blogbar__search { position: relative; max-width: 34rem; }
+.blogbar__search svg { position: absolute; inset-inline-start: 1rem; top: 50%; width: 1.3rem; height: 1.3rem; margin-top: -0.65rem; color: var(--ink-2); pointer-events: none; }
+.blogbar__search input { width: 100%; min-height: 3.25rem; padding: 0.6rem 1rem; padding-inline-start: 3rem; font-size: 1.08rem; background: var(--surface); border: 1.5px solid #c3cddb; border-radius: 999px; box-shadow: var(--shadow-s); }
+.blogbar__search input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgb(21 96 196 / 0.16); }
+.blogbar__cats { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pill { min-height: 2.75rem; padding: 0.35rem 1.1rem; font-family: var(--font-display); font-weight: 500; font-size: 0.98rem; background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+.pill:hover { border-color: var(--ink); }
+.pill.is-on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.blogbar__count { color: var(--ink-2); font-size: var(--step--1); margin-bottom: 1.25rem; min-height: 1.5em; }
+.blogbar__empty { background: var(--surface); border-radius: var(--r-m); padding: 1.5rem; text-align: center; color: var(--ink-2); }
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 2.5em; padding: 1.1rem 1.3rem; background: var(--bg); border-radius: var(--r-m); font-size: 1.05rem; }
+.share span { font-family: var(--font-display); font-weight: 600; margin-inline-end: auto; }
+@media (max-width: 62rem) { .site-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

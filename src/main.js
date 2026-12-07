@@ -121,6 +121,32 @@
     });
   });
 
+  /* בלוג: חיפוש וסינון לפי נושא */
+  var bar = $('[data-blog-filter]');
+  if (bar) {
+    var q = $('#blog-q'), pills = $$('.pill', bar), cards = $$('[data-blog-list] .post'), empty = $('[data-blog-empty]'), count = $('[data-blog-count]'), cat = '';
+    var norm = function (t) { return (t || '').toLowerCase().replace(/["'״׳־-]/g, ' ').replace(/\s+/g, ' ').trim(); };
+    var texts = cards.map(function (c) { return norm(c.textContent); });
+    var applyFilter = function () {
+      var words = norm(q.value).split(' ').filter(Boolean), shown = 0;
+      cards.forEach(function (c, i) {
+        var ok = (!cat || c.getAttribute('data-cat') === cat) && words.every(function (w) { return texts[i].indexOf(w) !== -1; });
+        c.hidden = !ok; if (ok) shown += 1;
+      });
+      empty.hidden = shown !== 0;
+      count.textContent = shown === cards.length ? cards.length + ' מאמרים' : 'מוצגים ' + shown + ' מתוך ' + cards.length + ' מאמרים';
+    };
+    q.addEventListener('input', applyFilter);
+    pills.forEach(function (b) {
+      b.addEventListener('click', function () {
+        cat = b.getAttribute('data-cat');
+        pills.forEach(function (o) { var on = o === b; o.classList.toggle('is-on', on); o.setAttribute('aria-pressed', String(on)); });
+        applyFilter();
+      });
+    });
+    applyFilter();
+  }
+
   /* בדיקה עצמית */
   var check = $('[data-check]');
   if (check) {

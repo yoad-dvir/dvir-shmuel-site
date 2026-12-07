@@ -29,7 +29,10 @@ const BRAND = `${cfg.name} · ייעוץ בטיחות`;
 const TODAY = new Date().toISOString().slice(0, 10);
 
 // מדיניות אבטחת תוכן: האתר טוען קוד, עיצוב וגופנים רק מעצמו
-const GA_INLINE = cfg.googleAnalyticsId ? `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${cfg.googleAnalyticsId}');` : '';
+// מזהה שמתחיל ב-GTM הוא תג Google מהסוג החדש: הוא נטען דרך gtm.js, וההגדרות שלו מנוהלות אצל Google
+const GA_IS_GTM = /^GTM-/.test(cfg.googleAnalyticsId || '');
+const GA_SRC = cfg.googleAnalyticsId ? `https://www.googletagmanager.com/${GA_IS_GTM ? 'gtm.js' : 'gtag/js'}?id=${encodeURIComponent(cfg.googleAnalyticsId)}` : '';
+const GA_INLINE = cfg.googleAnalyticsId ? `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());${GA_IS_GTM ? '' : `gtag('config','${cfg.googleAnalyticsId}');`}` : '';
 const formOrigin = cfg.formEndpoint ? ' ' + new URL(cfg.formEndpoint).origin : '';
 const CSP = [
   "default-src 'self'",
@@ -159,7 +162,7 @@ ${cfg.googleSiteVerification ? `<meta name="google-site-verification" content="$
 <link rel="preload" href="${L('assets/fonts/assistant-hebrew.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${L('assets/styles.css')}?v=${V.css}">
 ${(p.jsonld || []).map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
-${cfg.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(cfg.googleAnalyticsId)}"></script>\n<script>${GA_INLINE}</script>` : ''}`;
+${cfg.googleAnalyticsId ? `<script async src="${esc(GA_SRC)}"></script>\n<script>${GA_INLINE}</script>` : ''}`;
 
   const navHtml = NAV.map(([t, label]) => `<a href="${L(t)}"${p.current === t ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   const header = `<div class="progress" aria-hidden="true"></div>

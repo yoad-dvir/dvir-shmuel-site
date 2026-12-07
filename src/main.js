@@ -2,6 +2,17 @@
 (function () {
   'use strict';
   var doc = document, root = doc.documentElement;
+
+  /* האתר לא אמור להופיע בתוך מסגרת של אתר אחר. אם זה קורה, הדף מוסתר ומנסה לצאת מהמסגרת */
+  if (window.top !== window.self && location.hostname.replace(/^www\./, '') === __SITE_HOST__) {
+    var sameSite = false;
+    try { sameSite = window.top.location.hostname === location.hostname; } catch (e) {}
+    if (!sameSite) {
+      root.hidden = true;
+      try { window.top.location = window.self.location.href; } catch (e) {}
+      return;
+    }
+  }
   var $ = function (s, el) { return (el || doc).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(s)); };
   var store = {

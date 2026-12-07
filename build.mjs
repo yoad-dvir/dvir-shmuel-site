@@ -826,7 +826,7 @@ async function emit(outDir, preview) {
 const bundle = async (opts) => (await esbuild({ ...opts, write: false, logLevel: 'warning' })).outputFiles[0].text;
 const ASSETS = {
   css: readFileSync(join(ROOT, 'src/fonts.css'), 'utf8') + readFileSync(join(ROOT, 'src/styles.css'), 'utf8'),
-  main: await bundle({ entryPoints: [join(ROOT, 'src/main.js')], minify: true, target: 'es2017' }),
+  main: await bundle({ entryPoints: [join(ROOT, 'src/main.js')], minify: true, target: 'es2017', define: { __SITE_HOST__: JSON.stringify(new URL(cfg.siteUrl).hostname.replace(/^www\./, '')) } }),
   hero: await bundle({ entryPoints: [join(ROOT, 'src/hero3d.js')], bundle: true, minify: true, format: 'iife', target: 'es2019' }),
 };
 const ver = (t) => createHash('sha1').update(t).digest('hex').slice(0, 10);

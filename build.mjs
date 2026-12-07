@@ -9,14 +9,15 @@ import { services, sectors, steps, faq, checklist, about, serviceSeo, tracks } f
 import { articles as baseArticles } from './src/content/articles.mjs';
 import { moreArticles } from './src/content/articles2.mjs';
 import { sectorPages } from './src/content/sectors.mjs';
-const articles = [...baseArticles, ...moreArticles];
+import { articles3 } from './src/content/articles3.mjs';
+const articles = [...baseArticles, ...moreArticles, ...articles3];
 // נושאי הבלוג, מרוכזים לשש קבוצות כדי שהסינון יהיה שימושי
 const CATEGORY = {
   'חובות מעסיק': ['safety-officer-requirement', 'safety-management-plan', 'safety-committee', 'employee-safety-training', 'first-aid-at-work', 'contractor-workers-safety', 'young-workers'],
-  'ניהול סיכונים': ['risk-assessment-guide', 'work-accident-what-to-do'],
+  'ניהול סיכונים': ['risk-assessment-guide', 'work-accident-what-to-do', 'fire-safety-evacuation', 'emergency-preparedness'],
   'עבודות מסוכנות': ['work-at-height', 'ladder-safety', 'confined-space', 'electrical-safety'],
-  'ציוד ומתקנים': ['periodic-inspections', 'forklift-safety', 'personal-protective-equipment'],
-  'בריאות וסביבת עבודה': ['noise-at-work', 'heat-stress-at-work', 'monitoring-and-medical-exams', 'safety-data-sheets'],
+  'ציוד ומתקנים': ['periodic-inspections', 'forklift-safety', 'personal-protective-equipment', 'warehouse-safety'],
+  'בריאות וסביבת עבודה': ['noise-at-work', 'heat-stress-at-work', 'monitoring-and-medical-exams', 'safety-data-sheets', 'office-ergonomics'],
   'אכיפה ואחריות': ['labor-inspector-visit', 'manager-liability'],
 };
 for (const a of articles) { const hit = Object.entries(CATEGORY).find(([, slugs]) => slugs.includes(a.slug)); if (hit) a.category = hit[0]; }

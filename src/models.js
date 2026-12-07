@@ -358,5 +358,45 @@ function harness() {
   return G(put(scaled(buildHelmet(), 0.95), -1.0, 0.05, 0.1, 0, 0.5), put(rope, 0.75, 0, 0.75), put(anchor, 0.55, 0, -0.75), put(carabiner, 0.95, 1.62, -0.75, 0, 0.5));
 }
 
+function extinguisher() {
+  const body = G(put(cyl(0.36, 0.36, 1.25, C.red), 0, 0.72, 0), put(sph(0.36, C.red), 0, 1.34, 0), put(cyl(0.38, 0.38, 0.08, 0xc23a3e), 0, 0.1, 0), put(box(0.5, 0.34, 0.02, C.paper, 0.03), 0, 0.85, 0.36), put(box(0.3, 0.06, 0.02, C.line, 0.02), 0, 0.9, 0.375), put(box(0.3, 0.06, 0.02, C.line, 0.02), 0, 0.8, 0.375),
+    put(cyl(0.11, 0.13, 0.22, C.steel, metal), 0, 1.72, 0), put(box(0.5, 0.07, 0.12, C.ink, 0.03), 0.16, 1.9, 0, 0, 0, 0.18), put(box(0.42, 0.06, 0.12, C.ink, 0.03), 0.14, 1.76, 0, 0, 0, -0.08), put(cyl(0.07, 0.07, 0.04, C.paper), -0.12, 1.74, 0.1, H), put(cyl(0.05, 0.05, 0.05, C.green), -0.12, 1.74, 0.11, H),
+    put(tor(0.42, 0.045, C.ink, Math.PI * 0.75), -0.3, 1.36, 0.02, 0, 0, Math.PI * 0.62), put(cyl(0.05, 0.085, 0.3, C.ink), -0.62, 0.86, 0.02));
+  const sign = G(box(1.0, 0.56, 0.08, C.green, 0.08), put(box(0.36, 0.1, 0.03, C.paper, 0.03), -0.05, 0, 0.05), put(M(new THREE.ConeGeometry(0.16, 0.24, 3), C.paper), 0.26, 0, 0.05, 0, 0, -H));
+  const detector = G(put(cyl(0.3, 0.34, 0.1, C.paper), 0, 0.05, 0), put(cyl(0.12, 0.12, 0.06, C.line), 0, 0.12, 0), put(sph(0.035, C.red), 0.2, 0.11, 0));
+  return G(put(body, -0.2, 0, 0), put(sign, 1.15, 1.75, -0.4, 0, -0.35), put(cyl(0.035, 0.035, 1.5, C.steel, metal), 1.15, 0.75, -0.4), put(cyl(0.22, 0.26, 0.08, C.navy), 1.15, 0.04, -0.4), put(detector, 1.0, 0, 0.9, 0, 0.4));
+}
+
+function desk() {
+  const top = G(put(box(2.5, 0.09, 1.15, C.wood, 0.04), 0, 1.05, 0));
+  [[-1.1, 0.45], [1.1, 0.45], [-1.1, -0.45], [1.1, -0.45]].forEach(([x, z]) => top.add(put(box(0.09, 1.0, 0.09, C.navy, 0.03), x, 0.5, z)));
+  const monitor = G(put(box(1.15, 0.72, 0.07, C.navy, 0.05), 0, 0.62, 0), put(box(1.03, 0.6, 0.02, 0x9fc8ff, 0.03), 0, 0.62, 0.04), put(box(0.5, 0.05, 0.02, C.paper, 0.02), -0.15, 0.74, 0.055), put(box(0.7, 0.05, 0.02, C.paper, 0.02), -0.05, 0.62, 0.055), put(box(0.4, 0.05, 0.02, C.sun, 0.02), -0.2, 0.5, 0.055), put(box(0.1, 0.3, 0.07, C.steel, 0.03, metal), 0, 0.15, -0.02), put(box(0.46, 0.04, 0.26, C.steel, 0.02, metal), 0, 0.02, 0));
+  const chair = G(put(box(0.72, 0.12, 0.7, C.blue, 0.06), 0, 0.72, 0), put(box(0.7, 0.85, 0.11, C.blue, 0.1), 0, 1.25, -0.34, -0.1), put(cyl(0.05, 0.05, 0.5, C.steel, metal), 0, 0.42, 0), put(cyl(0.42, 0.42, 0.05, C.navy, undefined, 5), 0, 0.14, 0));
+  [0, 1, 2, 3, 4].forEach((i) => { const a = (i / 5) * Math.PI * 2; chair.add(put(sph(0.07, C.ink), Math.cos(a) * 0.4, 0.07, Math.sin(a) * 0.4)); });
+  const plant = G(put(cyl(0.14, 0.11, 0.22, C.paper), 0, 0.11, 0), put(sph(0.2, C.green), 0, 0.38, 0), put(sph(0.14, 0x2fb37a), 0.12, 0.5, 0.05), put(sph(0.13, 0x1b8658), -0.12, 0.48, -0.04));
+  return G(top, put(monitor, 0.15, 1.1, -0.25), put(box(0.8, 0.04, 0.28, C.paper, 0.02), 0.15, 1.12, 0.25), put(box(0.14, 0.05, 0.22, C.paper, 0.04), 0.78, 1.12, 0.25), put(plant, -0.9, 1.1, -0.2), put(cyl(0.09, 0.08, 0.2, C.sun), -0.6, 1.2, 0.3), put(chair, 0.2, 0, 1.25, 0, Math.PI + 0.35));
+}
+
+function racks() {
+  const g = G();
+  [[-1.2, 0.45], [1.2, 0.45], [-1.2, -0.45], [1.2, -0.45], [0, 0.45], [0, -0.45]].forEach(([x, z]) => g.add(put(box(0.1, 3.0, 0.1, C.blue, 0.02), x, 1.5, z)));
+  [0.85, 1.85, 2.85].forEach((y) => { [0.45, -0.45].forEach((z) => g.add(put(box(2.5, 0.12, 0.08, C.orange, 0.02), 0, y, z))); g.add(put(box(2.45, 0.04, 0.95, 0xdfe6ef, 0.01), 0, y + 0.07, 0)); });
+  const crate = (w, h, d, x, y, z, col = 0xe2b47a) => g.add(put(box(w, h, d, col, 0.03), x, y + h / 2, z), put(box(w + 0.01, 0.07, 0.12, C.wood, 0.01), x, y + h / 2, z));
+  crate(0.9, 0.62, 0.8, -0.62, 0.12, 0); crate(0.95, 0.5, 0.8, 0.6, 0.12, 0, 0xd9a05b);
+  crate(0.7, 0.5, 0.75, -0.7, 0.96, 0, 0xd9a05b); crate(0.55, 0.42, 0.7, 0.05, 0.96, 0); crate(0.7, 0.55, 0.75, 0.75, 0.96, 0);
+  crate(0.5, 0.36, 0.6, -0.75, 1.96, 0); crate(0.55, 0.4, 0.65, 0.65, 1.96, 0, 0xd9a05b);
+  [-0.62, 0.6].forEach((x) => g.add(put(box(1.0, 0.1, 0.9, C.wood, 0.02), x, 0.06, 0)));
+  g.add(put(box(0.16, 0.5, 0.16, C.sun, 0.05), -1.42, 0.25, 0.62), put(box(0.16, 0.5, 0.16, C.sun, 0.05), 1.42, 0.25, 0.62), put(scaled(buildCone(), 0.6), 1.75, 0, 1.15));
+  return g;
+}
+
+function siren() {
+  const beacon = G(put(cyl(0.36, 0.42, 0.3, C.navy), 0, 0.15, 0), put(cyl(0.3, 0.3, 0.5, C.orange, { transparent: true, opacity: 0.85, emissive: 0xff5a00, emissiveIntensity: 0.45, roughness: 0.15 }), 0, 0.55, 0), put(sph(0.3, C.orange, { transparent: true, opacity: 0.85, emissive: 0xff5a00, emissiveIntensity: 0.45, roughness: 0.15 }), 0, 0.8, 0), put(cyl(0.12, 0.12, 0.34, C.sun, { emissive: 0xffc533, emissiveIntensity: 0.7 }), 0, 0.55, 0));
+  const horn = G(put(M(new THREE.CylinderGeometry(0.42, 0.12, 0.8, 40, 1, true), C.paper, { side: THREE.DoubleSide }), 0, 0, 0, 0, 0, H), put(cyl(0.13, 0.13, 0.4, C.navy), 0.55, 0, 0, 0, 0, H), put(box(0.12, 0.36, 0.14, C.navy, 0.04), 0.5, -0.24, 0), put(tor(0.42, 0.03, C.red), -0.4, 0, 0, 0, H));
+  const board = G(box(1.0, 1.3, 0.07, C.navy, 0.07), put(box(0.86, 1.12, 0.03, C.paper, 0.03), 0, -0.03, 0.04), put(box(0.4, 0.14, 0.09, C.steel, 0.04, metal), 0, 0.62, 0.05));
+  [0.28, 0.02, -0.24].forEach((y, i) => board.add(put(cyl(0.07, 0.07, 0.02, [C.green, C.green, C.sun][i]), -0.27, y, 0.065, H), put(box(0.42, 0.055, 0.02, C.line, 0.02), 0.1, y, 0.065)));
+  return G(put(beacon, -0.9, 0, -0.2), put(horn, 0.75, 1.25, -0.5, 0, -0.5, 0.25), put(cyl(0.04, 0.04, 1.1, C.steel, metal), 0.95, 0.55, -0.55), put(cyl(0.24, 0.28, 0.08, C.navy), 0.95, 0.04, -0.55), put(board, 0.35, 0.68, 0.95, -0.3, 0.2));
+}
+
 // שם האיור כפי שמופיע בשדה icon של כל מאמר
-export const COVERS = { helmet: helmetScene, training, building, ladder, plan, survey, folder, alert: firstAid, shield: ppe, users: people, hook, sun: heat, forklift, barrel, medkit, earmuffs, bolt, tank, scaffold, gavel, medical, contractors: twoHelmets, youth, harness };
+export const COVERS = { helmet: helmetScene, training, building, ladder, plan, survey, folder, alert: firstAid, shield: ppe, users: people, hook, sun: heat, forklift, barrel, medkit, earmuffs, bolt, tank, scaffold, gavel, medical, contractors: twoHelmets, youth, harness, extinguisher, desk, racks, siren };
